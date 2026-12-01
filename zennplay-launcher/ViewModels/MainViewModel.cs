@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Collections.Generic;
@@ -39,6 +40,10 @@ public partial class MainViewModel : ViewModelBase
     // Active static tab
     [ObservableProperty]
     private SidebarTabModel? _selectedSidebarTab;
+
+    // Sidebar collapsed/expanded state
+    [ObservableProperty]
+    private bool _isSidebarOpen = true;
 
     // 1. Koleksi yang di-bind ke ListBox Sidebar Sections
     [ObservableProperty]
@@ -135,5 +140,11 @@ public partial class MainViewModel : ViewModelBase
                 CurrentView = _workInProgressViewModel;
                 break;
         }
+    }
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarOpen = !IsSidebarOpen;
     }
 }

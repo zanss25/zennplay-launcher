@@ -2,14 +2,18 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using zennplay_launcher.Models;
 using zennplay_launcher.Services;
+using zennplay_launcher.Services.Messages;
 using zennplay_launcher.Services.Repositories;
 using zennplay_launcher.Themes;
 using zennplay_launcher.Views;
@@ -26,7 +30,17 @@ namespace zennplay_launcher.ViewModels
 
         // Properti untuk menampung apps
         private readonly AppRepository _appRepo = new();
+        private readonly SectionRepository _sectionRepo = new();
+        private readonly LaunchSessionRepository _launchSessionRepo = new();
+        private CancellationTokenSource? _searchCts;
         [ObservableProperty] private ObservableCollection<AppModel> _displayedApps = [];
+        [ObservableProperty] private ObservableCollection<SectionModel> _allSections = [];
+        [ObservableProperty] private ObservableCollection<AppActionModel> _selectedAppActions = [];
+
+        public bool HasActions => SelectedAppActions.Count > 0;
+
+        // Properti pencarian
+        [ObservableProperty] private string _searchQuery = string.Empty;
 
         // Properti app terpilih
         [ObservableProperty] private AppModel? _selectedApp;
@@ -66,12 +80,29 @@ namespace zennplay_launcher.ViewModels
             SelectedViewMode = AppViewModes.First();
             SelectedSortBy = SortByCriterias.FirstOrDefault();
             SelectedSortDirection = SortDirections.FirstOrDefault();
+            InitializeSectionsSubscription();
         }
 
         public SectionViewModel(SectionModel section)
         {
             CurrentSection = section;
+            InitializeSectionsSubscription();
             _ = LoadAppsAsync();
+        }
+
+        private void InitializeSectionsSubscription()
+        {
+            _ = LoadAllSectionsAsync();
+            WeakReferenceMessenger.Default.Register<SectionsUpdatedMessage>(this, async (_, _) =>
+            {
+                await LoadAllSectionsAsync();
+            });
+        }
+
+        public async Task LoadAllSectionsAsync()
+        {
+            var sections = await _sectionRepo.GetAllSectionsAsync();
+            AllSections = new ObservableCollection<SectionModel>(sections);
         }
 
         partial void OnCurrentSectionChanged(SectionModel value)
@@ -84,27 +115,81 @@ namespace zennplay_launcher.ViewModels
 
         public async Task LoadAppsAsync()
         {
+            var selectedId = SelectedApp?.Id;
+
             AppSortBy currentSortBy = AppSortBy.Title;
             SortDirection currentSortDirection = SortDirection.Ascending;
             if (SelectedSortBy != null) currentSortBy = (AppSortBy)SelectedSortBy.CriteriaId;
             if (SelectedSortDirection != null) currentSortDirection = (SortDirection)SelectedSortDirection.CriteriaId;
 
-            var criteria = new AppFilterCriteria { SectionIds = new List<Guid> { SectionId },
-                                                   SortBy = currentSortBy, 
-                                                   SortDirection = currentSortDirection};
+            var criteria = new AppFilterCriteria
+            {
+                SectionIds = new List<Guid> { SectionId },
+                SearchQuery = SearchQuery,
+                SortBy = currentSortBy,
+                SortDirection = currentSortDirection
+            };
 
             IEnumerable<AppModel> apps = await _appRepo.GetAppsFilteredAsync(criteria);
             var sortedApps = apps.OrderByDescending(a => a.IsPinned);
 
             DisplayedApps = new ObservableCollection<AppModel>(sortedApps);
+
+            if (selectedId.HasValue)
+            {
+                SelectedApp = DisplayedApps.FirstOrDefault(a => a.Id == selectedId.Value);
+            }
+        }
+
+        partial void OnSearchQueryChanged(string value)
+        {
+            _searchCts?.Cancel();
+            _searchCts?.Dispose();
+            _searchCts = new CancellationTokenSource();
+            var token = _searchCts.Token;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(150, token);
+                    if (!token.IsCancellationRequested)
+                    {
+                        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(LoadAppsAsync);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    // Debounce cancelled by newer keystroke
+                }
+            }, token);
         }
 
         partial void OnSelectedAppChanged(AppModel? value)
         {
-            if (value == null) return;
+            if (value == null)
+            {
+                SelectedAppActions.Clear();
+                OnPropertyChanged(nameof(HasActions));
+                return;
+            }
 
-            // Logika saat game dipilih (misal: load screenshot, update detail pane)
             Debug.WriteLine($"Selected game: {value.Title}");
+            _ = LoadSelectedAppActionsAsync(value);
+        }
+
+        private async Task LoadSelectedAppActionsAsync(AppModel app)
+        {
+            var actions = await _appRepo.GetAppActionsAsync(app.Id);
+            if (SelectedApp?.Id == app.Id)
+            {
+                SelectedAppActions.Clear();
+                foreach (var action in actions)
+                {
+                    SelectedAppActions.Add(action);
+                }
+                OnPropertyChanged(nameof(HasActions));
+            }
         }
 
         partial void OnSelectedSortByChanged(UISortCriteriaModel? value)
@@ -152,6 +237,10 @@ namespace zennplay_launcher.ViewModels
             if (isSaved)
             {
                 await LoadAppsAsync();
+                if (SelectedApp != null)
+                {
+                    await LoadSelectedAppActionsAsync(SelectedApp);
+                }
             }
         }
 
@@ -170,10 +259,60 @@ namespace zennplay_launcher.ViewModels
         }
 
         [RelayCommand]
-        private void LaunchApp(AppModel? app)
+        private async Task LaunchAppAsync(AppModel? app)
         {
             if (app == null) return;
-            Debug.WriteLine($"Launching Game '{app.Title}'...");
+
+            var actions = await _appRepo.GetAppActionsAsync(app.Id);
+            var primaryAction = actions.FirstOrDefault();
+
+            if (primaryAction == null || string.IsNullOrWhiteSpace(primaryAction.Target))
+            {
+                Debug.WriteLine($"No launchable action found for '{app.Title}'.");
+                return;
+            }
+
+            await LaunchActionInternalAsync(primaryAction, app);
+        }
+
+        [RelayCommand]
+        private async Task LaunchActionAsync(AppActionModel? action)
+        {
+            if (action == null || string.IsNullOrWhiteSpace(action.Target)) return;
+
+            var app = SelectedApp?.Id == action.AppId
+                ? SelectedApp
+                : DisplayedApps.FirstOrDefault(a => a.Id == action.AppId);
+
+            await LaunchActionInternalAsync(action, app);
+        }
+
+        private async Task LaunchActionInternalAsync(AppActionModel action, AppModel? app)
+        {
+            try
+            {
+                string workingDir = Path.GetDirectoryName(action.Target) ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(workingDir) && app != null && !string.IsNullOrWhiteSpace(app.AppDir))
+                {
+                    workingDir = app.AppDir;
+                }
+
+                string arguments = action.LaunchOptions ?? string.Empty;
+
+                Debug.WriteLine($"Launching action '{action.DisplayName}' -> Target: '{action.Target}', Args: '{arguments}'");
+                await App.PlatformService.LaunchAppAsync(action.Target, workingDir, arguments);
+
+                if (app != null)
+                {
+                    Guid sessionId = await _launchSessionRepo.StartSessionAsync(app.Id);
+                    await _launchSessionRepo.EndSessionAsync(sessionId, app.Id);
+                    await LoadAppsAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to launch action '{action.DisplayName}': {ex.Message}");
+            }
         }
 
         [RelayCommand]

@@ -1,0 +1,39 @@
+<ContextMenu xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:zennplay_launcher.Models"
+             xmlns:viewmodels="using:zennplay_launcher.ViewModels"
+             x:Class="zennplay_launcher.Views.Controls.AppItemContextMenu"
+             x:DataType="models:AppModel">
+
+    <MenuItem Header="LAUNCH"
+              Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).LaunchAppCommand}"
+              CommandParameter="{Binding}"
+              Classes="MenuItemPrimary"/>
+    <Separator/>
+    <MenuItem Header="Toggle Pin to Top"
+              Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).PinAppCommand}"
+              CommandParameter="{Binding}"/>
+    <MenuItem Header="Add to"
+              ItemsSource="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).AllSections}">
+        <MenuItem.Styles>
+            <Style Selector="MenuItem" x:DataType="models:SectionModel">
+                <Setter Property="Header" Value="{Binding Name}"/>
+            </Style>
+        </MenuItem.Styles>
+    </MenuItem>
+    <MenuItem Header="Browse Folder"
+              Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).OpenAppFolderCommand}"
+              CommandParameter="{Binding}"/>
+    <MenuItem Header="Properties"
+              Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).EditAppCommand}"
+              CommandParameter="{Binding}"/>
+    <Separator/>
+    <MenuItem Header="Soft Delete"
+              Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).SoftDeleteAppCommand}"
+              CommandParameter="{Binding}"/>
+    <MenuItem Header="Hard Delete"
+              Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).HardDeleteAppCommand}"
+              CommandParameter="{Binding}"/>
+    <Separator/>
+
+</ContextMenu>

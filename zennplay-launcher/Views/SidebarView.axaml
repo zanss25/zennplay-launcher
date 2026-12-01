@@ -6,77 +6,138 @@
              xmlns:models="using:zennplay_launcher.Models"
              mc:Ignorable="d"
              x:Class="zennplay_launcher.Views.SidebarView"
-             x:DataType="vm:MainViewModel"> 
-    
-    <Border Width="220"
-            Background="#20000000"
+             x:DataType="vm:MainViewModel">
+
+    <Border Background="#20000000"
             BorderBrush="{DynamicResource BorderCommonBrush}"
             BorderThickness="0,0,1,0">
-        
-        <Grid RowDefinitions="Auto, *, Auto" Margin="16">
-            
-            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="10,0,0,20">
-                <TextBlock Text="ZENN" 
-                           Grid.Column="0" 
-                           Classes="LogoText" 
-                           FontSize="22" 
-                           FontWeight="Bold" 
-                           VerticalAlignment="Center"/>
-                
-                <Button Grid.Column="1" 
-                        Content="☰" 
-                        Classes="ControlButton" 
-                        FontSize="16" 
-                        Background="Transparent"/>
+
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <!-- ═══ HEADER: Logo + Tombol Toggle ═══ -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="10,16,10,16">
+
+                <!-- Logo ZENN — hanya muncul saat expanded -->
+                <TextBlock Text="ZENN"
+                           Grid.Column="0"
+                           Classes="LogoText"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"
+                           Margin="6,0,0,0"
+                           IsVisible="{Binding IsSidebarOpen}"/>
+
+                <!-- Tombol hamburger toggle -->
+                <Button Grid.Column="1"
+                        Content="☰"
+                        Classes="ControlButton"
+                        FontSize="16"
+                        Background="Transparent"
+                        HorizontalAlignment="Right"
+                        Command="{Binding ToggleSidebarCommand}"/>
             </Grid>
 
-            <ScrollViewer Grid.Row="1">
-                <StackPanel Spacing="15">
-                    
+            <!-- ═══ ITEM LIST ═══ -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12">
+
+                    <!-- Sections -->
                     <ListBox x:Name="SidebarSections"
                              Classes="ListBoxPrimary"
                              ItemsSource="{Binding Sections}"
                              SelectedItem="{Binding SelectedSection}"
-                             Background="Transparent" 
+                             Background="Transparent"
                              BorderBrush="Transparent">
                         <ListBox.ItemTemplate>
-                            <DataTemplate DataType="models:SectionModel"> 
-                                <StackPanel Orientation="Horizontal" Spacing="10"> 
-                                    <TextBlock Text="{Binding Name}"/> 
-                                </StackPanel>  
-                            </DataTemplate> 
-                        </ListBox.ItemTemplate> 
+                            <DataTemplate DataType="models:SectionModel">
+                                <Grid ColumnDefinitions="Auto, *" Height="28">
+
+                                    <!-- Placeholder ikon: lingkaran -->
+                                    <Ellipse Grid.Column="0"
+                                             Width="20" Height="20"
+                                             Fill="#33937BD1"
+                                             Stroke="#66937BD1"
+                                             StrokeThickness="1"
+                                             VerticalAlignment="Center"
+                                             HorizontalAlignment="Center"
+                                             Margin="2,0,0,0"/>
+
+                                    <!-- Nama — disembunyikan saat collapsed -->
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               VerticalAlignment="Center"
+                                               Margin="10,0,0,0"
+                                               IsVisible="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IsSidebarOpen}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <Separator Background="{DynamicResource BorderCommonBrush}" Margin="4,0"/>
+                    <Separator Background="{DynamicResource BorderCommonBrush}" Margin="8,0"/>
 
+                    <!-- Static Tabs -->
                     <ListBox x:Name="SidebarTabs"
                              Classes="ListBoxPrimary"
                              ItemsSource="{Binding SidebarTabs}"
                              SelectedItem="{Binding SelectedSidebarTab}"
-                             Background="Transparent" 
+                             Background="Transparent"
                              BorderBrush="Transparent">
                         <ListBox.ItemTemplate>
-                            <DataTemplate DataType="models:SidebarTabModel"> 
-                                <StackPanel Orientation="Horizontal" Spacing="10"> 
-                                    <TextBlock Text="{Binding Name}"/> 
-                                </StackPanel>  
-                            </DataTemplate> 
-                        </ListBox.ItemTemplate> 
+                            <DataTemplate DataType="models:SidebarTabModel">
+                                <Grid ColumnDefinitions="Auto, *" Height="28">
+
+                                    <!-- Placeholder ikon: lingkaran -->
+                                    <Ellipse Grid.Column="0"
+                                             Width="20" Height="20"
+                                             Fill="#33937BD1"
+                                             Stroke="#66937BD1"
+                                             StrokeThickness="1"
+                                             VerticalAlignment="Center"
+                                             HorizontalAlignment="Center"
+                                             Margin="2,0,0,0"/>
+
+                                    <!-- Nama — disembunyikan saat collapsed -->
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               VerticalAlignment="Center"
+                                               Margin="10,0,0,0"
+                                               IsVisible="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).IsSidebarOpen}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                     </ListBox>
 
                 </StackPanel>
             </ScrollViewer>
 
-            <Button x:Name="SettingsBtn"
-                    Grid.Row="2"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Left"
-                    FontSize="13"
-                    Content="Settings"
-                    Padding="10,8"
-                    Click="SettingsBtn_Click"/>
+            <!-- ═══ FOOTER: Tombol Settings ═══ -->
+            <Grid Grid.Row="2" ColumnDefinitions="Auto, *" Margin="4,8,4,8">
+
+                <!-- Placeholder ikon settings -->
+                <Ellipse Grid.Column="0"
+                         Width="20" Height="20"
+                         Fill="#33937BD1"
+                         Stroke="#66937BD1"
+                         StrokeThickness="1"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Center"
+                         Margin="6,0,0,0"/>
+
+                <!-- Label settings — sembunyikan saat collapsed -->
+                <Button x:Name="SettingsBtn"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        FontSize="13"
+                        Content="Settings"
+                        Padding="10,8"
+                        Margin="4,0,0,0"
+                        IsVisible="{Binding IsSidebarOpen}"
+                        Click="SettingsBtn_Click"/>
+
+            </Grid>
 
         </Grid>
     </Border>
+
 </UserControl>

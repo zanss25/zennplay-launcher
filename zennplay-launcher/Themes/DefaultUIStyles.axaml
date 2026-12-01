@@ -526,7 +526,7 @@
         <Setter Property="BorderThickness" Value="1.5"/>
 
         <Style Selector="^:pointerover /template/ ContentPresenter">
-            <Setter Property="BorderBrush" Value="{DynamicResource BtnPrimaryBorderHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CoverGridBorderHoverBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
@@ -678,8 +678,27 @@
         <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="5"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="MinWidth" Value="190"/>
+    </Style>
+
+    <Style Selector="MenuFlyoutPresenter">
+        <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="MinWidth" Value="180"/>
+    </Style>
+
+    <Style Selector="FlyoutPresenter">
+        <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="MinWidth" Value="180"/>
     </Style>
 
 
@@ -687,9 +706,23 @@
         <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
         <Setter Property="FontFamily" Value="{DynamicResource FontCommon}"/>
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Padding" Value="12,5"/>
+        <Setter Property="Margin" Value="0,1"/>
         <Setter Property="MinHeight" Value="32"/>
         <Setter Property="CornerRadius" Value="4"/>
+
+        <Style Selector="^ /template/ Border#PART_LayoutRoot">
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+
+        <Style Selector="^ /template/ Popup > Border">
+            <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="MinWidth" Value="160"/>
+        </Style>
 
         <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
             <Setter Property="Background" Value="{DynamicResource BtnPopupHoverBrush}"/>
@@ -719,12 +752,13 @@
         </Style.Resources>
 
         <Setter Property="Background" Value="{StaticResource PrimaryGradNormal}"/>
-        <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrighterBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BtnPrimaryBorderBrush}"/>
         <Setter Property="FontFamily" Value="{DynamicResource FontCommon}"/>
-        <Setter Property="FontWeight" Value="Regular"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Padding" Value="15,8"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="Margin" Value="0,0,0,2"/>
         <Setter Property="MinWidth" Value="120"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="4"/>
@@ -734,15 +768,21 @@
         </Style>
 
         <Style Selector="^:pointerover">
-            <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrighterBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
     </Style>
 
 
+    <Style Selector="ContextMenu Separator">
+        <Setter Property="Background" Value="{DynamicResource BorderCommonBrush}"/>
+        <Setter Property="Margin" Value="4,4"/>
+        <Setter Property="Height" Value="1"/>
+    </Style>
+
     <Style Selector="Separator.ContextMenuSeparator">
         <Setter Property="Background" Value="{DynamicResource BorderCommonBrush}"/>
-        <Setter Property="Margin" Value="1,1"/>
+        <Setter Property="Margin" Value="4,4"/>
         <Setter Property="Height" Value="1"/>
     </Style>
 

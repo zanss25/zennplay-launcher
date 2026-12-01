@@ -54,7 +54,7 @@
             <views:TitleBarView Grid.Row="0"/>
 
             <!-- Contents --> 
-            <SplitView IsPaneOpen="True"
+            <SplitView IsPaneOpen="{Binding IsSidebarOpen}"
                        DisplayMode="CompactInline"
                        CompactPaneLength="52"
                        OpenPaneLength="220"

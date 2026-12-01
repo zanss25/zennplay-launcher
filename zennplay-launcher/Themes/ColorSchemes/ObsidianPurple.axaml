@@ -442,6 +442,31 @@
     <Color x:Key="BannerBorderA">#00342D47</Color>
     <Color x:Key="BannerBorderB">#DD453C5F</Color>
 
+    <LinearGradientBrush x:Key="HeroOverlayBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+        <GradientStop Color="#00000000" Offset="0"/>
+        <GradientStop Color="#CC120E1E" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GridCardVignetteBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+        <GradientStop Color="#00000000" Offset="0"/>
+        <GradientStop Color="#E6120E1E" Offset="1"/>
+    </LinearGradientBrush>
+
+    <Color x:Key="CardSurface">#14FFFFFF</Color>
+    <SolidColorBrush x:Key="CardSurfaceBrush" Color="{DynamicResource CardSurface}"/>
+
+    <Color x:Key="PinBadgeBackground">#33937BD1</Color>
+    <SolidColorBrush x:Key="PinBadgeBackgroundBrush" Color="{DynamicResource PinBadgeBackground}"/>
+
+    <Color x:Key="PinBadgeBackgroundSolid">#D9211C2F</Color>
+    <SolidColorBrush x:Key="PinBadgeBackgroundSolidBrush" Color="{DynamicResource PinBadgeBackgroundSolid}"/>
+
+    <Color x:Key="PinBadgeBorder">#66937BD1</Color>
+    <SolidColorBrush x:Key="PinBadgeBorderBrush" Color="{DynamicResource PinBadgeBorder}"/>
+
+    <Color x:Key="PinBadgeForeground">#AA937BD1</Color>
+    <SolidColorBrush x:Key="PinBadgeForegroundBrush" Color="{DynamicResource PinBadgeForeground}"/>
+
 
     <!-- ============================================================
          17. MISCELLANEOUS & SYSTEM

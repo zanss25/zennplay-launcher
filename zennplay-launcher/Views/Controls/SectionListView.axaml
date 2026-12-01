@@ -11,83 +11,111 @@
              x:Class="zennplay_launcher.Views.Controls.SectionListView"
              x:DataType="viewmodels:SectionViewModel">
   
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding DisplayedApps}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="models:AppModel">
-                        
-                    <!--    <Border Background="Transparent"
-                                xmlns:i="using:Avalonia.Xaml.Interactivity"
-                                xmlns:ia="using:Avalonia.Xaml.Interactions.Core">
-                            <i:Interaction.Behaviors>
-                                <ia:EventTriggerBehavior EventName="DoubleTapped">
-                                    <ia:InvokeCommandAction 
-                                        Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).LaunchAppCommand}"
-                                        CommandParameter="{Binding}" />
-                                </ia:EventTriggerBehavior>
-                            </i:Interaction.Behaviors>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,14">
+        <ItemsControl ItemsSource="{Binding DisplayedApps}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="models:AppModel">
+                    
+                    <Border Margin="0,3" 
+                            Padding="14,10" 
+                            Background="{DynamicResource CardSurfaceBrush}" 
+                            BorderBrush="{DynamicResource BorderCommonBrush}" 
+                            BorderThickness="1" 
+                            CornerRadius="6">
 
+                        <Border.ContextMenu>
+                            <controls:AppItemContextMenu/>
+                        </Border.ContextMenu>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto">
                             
-                        </Border> -->
+                            <!-- 1. Game Icon (32x32) -->
+                            <Border Grid.Column="0"
+                                    Width="32" Height="32"
+                                    CornerRadius="4"
+                                    ClipToBounds="True"
+                                    Margin="0,0,14,0"
+                                    VerticalAlignment="Center">
+                                <Image Source="{Binding IconPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}" 
+                                       Stretch="UniformToFill"/>
+                            </Border>
 
-                        <Button Margin="10,5" 
-                                Padding="12" 
-                                Background="#1AFFFFFF" 
-                                CornerRadius="6"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
-                                Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).ShowAppDetailCommand}">
+                            <!-- 2. Game Title & Subtitle -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{Binding Title}" 
+                                           FontFamily="{DynamicResource FontCommon}"
+                                           FontSize="14" 
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource TextCommonBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding CompletionStatus}" 
+                                           FontFamily="{DynamicResource FontCommon}"
+                                           FontSize="11" 
+                                           Foreground="{DynamicResource TextWindowBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
 
-                            <Grid ColumnDefinitions="*,*">
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <Image Source="{Binding IconPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}" 
-                                            Height="32" Width="32" Margin="0,0,10,0"/>
-                                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource FontCommon}"
-                                                FontSize="15" FontWeight="Regular" VerticalAlignment="Center"/>
+                            <!-- 3. Pin Badge -->
+                            <Border Grid.Column="2"
+                                    IsVisible="{Binding IsPinned}"
+                                    Background="{DynamicResource PinBadgeBackgroundBrush}"
+                                    BorderBrush="{DynamicResource PinBadgeBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="6,2"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,12,0">
+                                <TextBlock Text="PIN"
+                                           FontFamily="{DynamicResource FontCommon}"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PinBadgeForegroundBrush}"/>
+                            </Border>
+
+                            <!-- 4. Launch Times Stats -->
+                            <StackPanel Grid.Column="3" 
+                                        Orientation="Horizontal" 
+                                        Spacing="16" 
+                                        VerticalAlignment="Center" 
+                                        Margin="16,0">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="LAUNCHES" 
+                                               FontFamily="{DynamicResource FontCommon}"
+                                               FontSize="9" 
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1"
+                                               Foreground="{DynamicResource TextWindowBrush}"/>
+                                    <TextBlock Text="{Binding LaunchTimes}" 
+                                               FontFamily="{DynamicResource FontCommon}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextCommonBrush}"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <TextBlock Text="Pinned" FontFamily="{DynamicResource FontCommon}" FontSize="14" Foreground="{DynamicResource TextCommonBrush}"
-                                                VerticalAlignment="Center" HorizontalAlignment="Right" IsVisible="{Binding IsPinned}"/>
-                                    <Button Content="|>" Margin="10,0,0,0"/>
-                                    <Button Content=":" Margin="10,0,0,0"/>
-                                </StackPanel>
-                            </Grid>
+                            </StackPanel>
 
-                            <Button.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="LAUNCH"
-                                                CommandParameter="{Binding}"
-                                                Classes="MenuItemPrimary"
-                                                FontWeight="DemiBold"/>
-                                    <MenuItem Header="Toggle Pin to Top"
-                                                Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).PinAppCommand}"
-                                                CommandParameter="{Binding}"/>
-                                    <MenuItem Header="Add to >"
-                                                CommandParameter="{Binding}"/>
-                                    <MenuItem Header="Customize >"
-                                                CommandParameter="{Binding}"/>
-                                    <MenuItem Header="Browse Folder"
-                                                Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).OpenAppFolderCommand}"
-                                                CommandParameter="{Binding}"/>
-                                    <MenuItem Header="Properties"
-                                                Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).EditAppCommand}"
-                                                CommandParameter="{Binding}"/>
-                                    <MenuItem Header="Soft Delete"
-                                                Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).SoftDeleteAppCommand}"
-                                                CommandParameter="{Binding}"/>
-                                    <MenuItem Header="Hard Delete" 
-                                                Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).HardDeleteAppCommand}"
-                                                CommandParameter="{Binding}"/>
-                                    <Separator/>
-                                    <MenuItem Header="* * * * *"/>
-                                </ContextMenu>
-                            </Button.ContextMenu>
+                            <!-- 5. Action Buttons -->
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Content="Detail"
+                                        Classes="ButtonSecondary"
+                                        Padding="10,5"
+                                        MinWidth="0"
+                                        FontSize="11"
+                                        Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).ShowAppDetailCommand}"
+                                        CommandParameter="{Binding}"/>
+                                <Button Content="Launch"
+                                        Classes="ButtonPrimary"
+                                        Padding="12,5"
+                                        MinWidth="0"
+                                        FontSize="11"
+                                        Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).LaunchAppCommand}"
+                                        CommandParameter="{Binding}"/>
+                            </StackPanel>
+                        </Grid>
 
-                        </Button>
+                    </Border>
 
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
 
 </UserControl>
