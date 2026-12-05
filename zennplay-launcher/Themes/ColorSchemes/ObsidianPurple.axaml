@@ -12,7 +12,7 @@
     </LinearGradientBrush>
 
     <Color x:Key="TitleTextColor">#9A8FB9</Color>
-    <SolidColorBrush x:Key="TitleTextBrush" Color="{DynamicResource TitleTextColor}"/>
+    <SolidColorBrush x:Key="TitleTextBrush" Color="#9A8FB9"/>
 
     <Color x:Key="BorderColorA">#FF2A243B</Color>
     <Color x:Key="BorderColorB">#FF2E2741</Color>
@@ -467,6 +467,79 @@
     <Color x:Key="PinBadgeForeground">#AA937BD1</Color>
     <SolidColorBrush x:Key="PinBadgeForegroundBrush" Color="{DynamicResource PinBadgeForeground}"/>
 
+    <!-- ============================================================
+         18. TOGGLE SWITCH
+         ============================================================ -->
+    <Color x:Key="ToggleTrackOff">#FF2A2539</Color>
+    <SolidColorBrush x:Key="ToggleTrackOffBrush" Color="{DynamicResource ToggleTrackOff}"/>
+
+    <Color x:Key="ToggleTrackOffHover">#FF332D47</Color>
+    <SolidColorBrush x:Key="ToggleTrackOffHoverBrush" Color="{DynamicResource ToggleTrackOffHover}"/>
+
+    <Color x:Key="ToggleTrackOffBorder">#FF594D7B</Color>
+    <SolidColorBrush x:Key="ToggleTrackOffBorderBrush" Color="{DynamicResource ToggleTrackOffBorder}"/>
+
+    <Color x:Key="ToggleTrackOffBorderHover">#FF7A6BA3</Color>
+    <SolidColorBrush x:Key="ToggleTrackOffBorderHoverBrush" Color="{DynamicResource ToggleTrackOffBorderHover}"/>
+
+    <Color x:Key="ToggleKnobOff">#FFA39FBC</Color>
+    <SolidColorBrush x:Key="ToggleKnobOffBrush" Color="{DynamicResource ToggleKnobOff}"/>
+
+    <Color x:Key="ToggleKnobOffHover">#FFC6C3DF</Color>
+    <SolidColorBrush x:Key="ToggleKnobOffHoverBrush" Color="{DynamicResource ToggleKnobOffHover}"/>
+
+    <Color x:Key="ToggleKnobOn">#FFF5F5F5</Color>
+    <SolidColorBrush x:Key="ToggleKnobOnBrush" Color="{DynamicResource ToggleKnobOn}"/>
+
+    <Color x:Key="ToggleKnobBorder">#66151124</Color>
+    <SolidColorBrush x:Key="ToggleKnobBorderBrush" Color="{DynamicResource ToggleKnobBorder}"/>
+
+    <!-- ============================================================
+         19. SLIDER
+         ============================================================ -->
+    <Color x:Key="SliderRail">#FF352F47</Color>
+    <SolidColorBrush x:Key="SliderRailBrush" Color="{DynamicResource SliderRail}"/>
+
+    <Color x:Key="SliderThumb">#FFF5F5F5</Color>
+    <SolidColorBrush x:Key="SliderThumbBrush" Color="{DynamicResource SliderThumb}"/>
+
+    <Color x:Key="SliderThumbHover">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="SliderThumbHoverBrush" Color="{DynamicResource SliderThumbHover}"/>
+
+    <!-- ============================================================
+         20. CALENDAR
+         ============================================================ -->
+    <Color x:Key="CalendarBackground">#FF1B1630</Color>
+    <SolidColorBrush x:Key="CalendarBackgroundBrush" Color="{DynamicResource CalendarBackground}"/>
+
+    <Color x:Key="CalendarOutOfScope">#55F5F5F5</Color>
+    <SolidColorBrush x:Key="CalendarOutOfScopeBrush" Color="{DynamicResource CalendarOutOfScope}"/>
+
+    <Color x:Key="CalendarToday">#FF937BD1</Color>
+    <SolidColorBrush x:Key="CalendarTodayBrush" Color="{DynamicResource CalendarToday}"/>
+
+    <!-- ===== ACCENT UNIVERSAL ===== -->
+    <Color x:Key="AccentCommon">#FFEE8952</Color>
+    <SolidColorBrush x:Key="AccentCommonBrush" Color="{DynamicResource AccentCommon}"/>
+
+    <Color x:Key="AccentCommonHover">#FFF49348</Color>
+    <SolidColorBrush x:Key="AccentCommonHoverBrush" Color="{DynamicResource AccentCommonHover}"/>
+
+    <Color x:Key="AccentCommonPressed">#FFC9582F</Color>
+    <SolidColorBrush x:Key="AccentCommonPressedBrush" Color="{DynamicResource AccentCommonPressed}"/>
+
+    <!-- Alias ke key bawaan FluentTheme -->
+    <StaticResource x:Key="SliderTrackFill" ResourceKey="SliderRailBrush"/>
+    <StaticResource x:Key="SliderTrackFillPointerOver" ResourceKey="SliderRailBrush"/>
+    <StaticResource x:Key="SliderTrackFillPressed" ResourceKey="SliderRailBrush"/>
+    <StaticResource x:Key="SliderTrackValueFill" ResourceKey="AccentCommonBrush"/>
+    <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="AccentCommonHoverBrush"/>
+    <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="AccentCommonPressedBrush"/>
+    <StaticResource x:Key="SliderThumbBackground" ResourceKey="SliderThumbBrush"/>
+    <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="SliderThumbHoverBrush"/>
+    <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="AccentCommonPressedBrush"/>
+
+    <StaticResource x:Key="CalendarViewWeekDayForegroundDisabled" ResourceKey="TextWindowBrush"/>
 
     <!-- ============================================================
          17. MISCELLANEOUS & SYSTEM

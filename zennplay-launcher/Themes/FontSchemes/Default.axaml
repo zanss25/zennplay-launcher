@@ -7,4 +7,9 @@
     <FontFamily x:Key="FontSidebar">Segoe UI</FontFamily>
     <FontFamily x:Key="FontCommon">Segoe UI</FontFamily>
 
+    <!-- Font Awesome 7 Icon Fonts -->
+    <FontFamily x:Key="FontAwesomeSolid">avares://zennplay-launcher/Assets/Fonts/Font Awesome 7 Free-Solid-900.otf#Font Awesome 7 Free Solid</FontFamily>
+    <FontFamily x:Key="FontAwesomeRegular">avares://zennplay-launcher/Assets/Fonts/Font Awesome 7 Free-Regular-400.otf#Font Awesome 7 Free</FontFamily>
+    <FontFamily x:Key="FontAwesomeBrands">avares://zennplay-launcher/Assets/Fonts/Font Awesome 7 Brands-Regular-400.otf#Font Awesome 7 Brands</FontFamily>
+
 </ResourceDictionary>

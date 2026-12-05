@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="zennplay_launcher.Views.Controls.FaIcon">
+
+    <TextBlock x:Name="PART_Glyph"
+               VerticalAlignment="Center"
+               HorizontalAlignment="Center"
+               TextAlignment="Center"
+               FontWeight="Normal"/>
+
+</UserControl>

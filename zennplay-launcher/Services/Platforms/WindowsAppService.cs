@@ -8,6 +8,7 @@ using zennplay_launcher.Models;
 
 namespace zennplay_launcher.Services.Platforms;
 
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 public class WindowsAppService : IAppPlatformService
 {
     private static readonly HashSet<string> ExeExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -121,19 +122,23 @@ public class WindowsAppService : IAppPlatformService
         return scanner.GetInstalledApps();
     }
 
-    public Task LaunchAppAsync(string targetPath, string workingDir, string arguments)
+    public Task<int?> LaunchAppAsync(string targetPath, string workingDir, string arguments, Guid appId)
     {
         var startInfo = new ProcessStartInfo
         {
             FileName = targetPath,
-            WorkingDirectory = string.IsNullOrWhiteSpace(workingDir) ? Path.GetDirectoryName(targetPath) : workingDir,
+            WorkingDirectory = string.IsNullOrWhiteSpace(workingDir)
+                ? Path.GetDirectoryName(targetPath) ?? string.Empty
+                : workingDir,
             Arguments = arguments,
             UseShellExecute = true
         };
 
-        Process.Start(startInfo);
-        return Task.CompletedTask;
+        using var process = Process.Start(startInfo);
+        return Task.FromResult<int?>(process?.Id);
     }
+
+    public IAppProcessTracker CreateTracker(Guid appId, int rootPid) => new WindowsProcessTracker(rootPid);
 
     private static (string TargetPath, string WorkingDir) ResolveLnkShortcut(string lnkPath)
     {

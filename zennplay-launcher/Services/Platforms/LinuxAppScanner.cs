@@ -8,6 +8,7 @@ using zennplay_launcher.Models;
 
 namespace zennplay_launcher.Services.Platforms
 {
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
     public class LinuxAppScanner
     {
         public List<ScannedAppModel> GetInstalledApps()

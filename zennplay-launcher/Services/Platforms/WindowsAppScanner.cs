@@ -9,6 +9,7 @@ using zennplay_launcher.Models;
 
 namespace zennplay_launcher.Services.Platforms
 {
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     public class WindowsAppScanner
     {
         public List<ScannedAppModel> GetInstalledApps()

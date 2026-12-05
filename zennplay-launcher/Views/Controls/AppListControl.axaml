@@ -24,7 +24,7 @@
                          Width="230"
                          Height="34"
                          Text="{Binding SearchQuery, Mode=TwoWay}"
-                         PlaceholderText="Search games..." 
+                         PlaceholderText="Search..." 
                          Classes="TextBoxSearchBar"
                          VerticalAlignment="Center"/>
 
@@ -92,9 +92,9 @@
                     </ListBox>
                 </Border>
 
-                <!-- + Add Game Button -->
+                <!-- + Add New Button -->
                 <Button Grid.Column="4" 
-                        Content="+ Add Game" 
+                        Content="+ Add New" 
                         Classes="ButtonPrimary" 
                         Height="34"
                         MinWidth="0"
@@ -108,6 +108,11 @@
         <controls:SectionGridView x:Name="GridView" Grid.Row="1" IsVisible="{Binding IsGridMode}"/>
         <controls:SectionListView x:Name="ListView" Grid.Row="1" IsVisible="{Binding IsListMode}"/>
         <controls:SectionPanelView x:Name="PanelView" Grid.Row="1" IsVisible="{Binding IsPanelMode}"/>
+        <views:TextBannerView x:Name="NoAppInfo" 
+                              Grid.Row="1" 
+                              Margin="0,20,0,0" 
+                              VerticalAlignment="Top"
+                              IsVisible="{Binding IsNoAppInfoVisible}"/>
 
     </Grid>
 

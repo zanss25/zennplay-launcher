@@ -1,0 +1,520 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:zennplay_launcher.Views.Controls"
+             xmlns:converters="using:zennplay_launcher.Converters"
+             xmlns:models="using:zennplay_launcher.Models"
+             xmlns:viewmodels="using:zennplay_launcher.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="650"
+             x:Class="zennplay_launcher.Views.LibraryView"
+             x:Name="LibraryRoot"
+             x:DataType="viewmodels:LibraryViewModel">
+
+    <Grid RowDefinitions="Auto, *">
+
+        <!-- ═══════════════════════════════════════════════════
+             TOP BAR: Search, Sort, Filter Toggle, Add Game
+             ═══════════════════════════════════════════════════ -->
+        <Border Grid.Row="0"
+                Padding="24,42,24,14"
+                BorderThickness="0,0,0,1"
+                BorderBrush="{DynamicResource BorderCommonBrush}">
+            <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto">
+
+                <!-- Search Bar -->
+                <TextBox Grid.Column="0"
+                         Width="240"
+                         Height="34"
+                         Text="{Binding SearchQuery, Mode=TwoWay}"
+                         PlaceholderText="Search all apps..."
+                         Classes="TextBoxSearchBar"
+                         VerticalAlignment="Center"/>
+
+                <!-- Sort Controls 
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Sort by:"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextWindowBrush}"
+                               FontSize="12"
+                               FontFamily="{DynamicResource FontCommon}"/>
+                    <ComboBox Width="130"
+                              Height="34"
+                              ItemsSource="{Binding SortByCriterias}"
+                              DisplayMemberBinding="{Binding DisplayName}"
+                              SelectedItem="{Binding SelectedSortBy}"/>
+                    <ComboBox Width="85"
+                              Height="34"
+                              ItemsSource="{Binding SortDirections}"
+                              DisplayMemberBinding="{Binding DisplayName}"
+                              SelectedItem="{Binding SelectedSortDirection}"/>
+                </StackPanel>
+                -->
+
+                <!-- Total Apps Badge -->
+                <Border Grid.Column="2"
+                        Background="{DynamicResource CardSurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderCommonBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="10,0"
+                        Height="34"
+                        Margin="14,0,0,0"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalAppsCount}"
+                                   FontFamily="{DynamicResource FontCommon}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextCommonBrush}"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="apps"
+                                   FontFamily="{DynamicResource FontCommon}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextWindowBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Toggle Filter Sidebar Button -->
+                <Button Grid.Column="4"
+                        Classes="ButtonSecondary"
+                        Height="34"
+                        MinWidth="0"
+                        Padding="14,0"
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        Command="{Binding ToggleFilterPanelCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <controls:FaIcon IconKey="list" IconSize="12" VerticalAlignment="Center"/>
+                        <TextBlock Text="Filters" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- + Add Game -->
+                <Button Grid.Column="5"
+                        Content="+ Add Game"
+                        Classes="ButtonPrimary"
+                        Height="34"
+                        MinWidth="0"
+                        Padding="16,0"
+                        VerticalAlignment="Center"
+                        Command="{Binding AddAppCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════════════════════════════════════════
+             MAIN CONTENT: Explorer Table + Right Filter Sidebar
+             ═══════════════════════════════════════════════════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto">
+
+            <!-- ── KOLOM KIRI: Grouped TableView Explorer ── -->
+            <ScrollViewer Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding SectionGroups}" Margin="0,0,0,24">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="viewmodels:LibrarySectionGroup">
+
+                            <!-- Group Container (Drop Target untuk Drag & Drop antar Section) -->
+                            <Border DragDrop.AllowDrop="True"
+                                    DragDrop.DragOver="SectionGroup_DragOver"
+                                    DragDrop.DragLeave="SectionGroup_DragLeave"
+                                    DragDrop.Drop="SectionGroup_Drop"
+                                    BorderThickness="1"
+                                    BorderBrush="Transparent"
+                                    Margin="0,0,0,4">
+                                <StackPanel>
+
+                                    <!-- Section Group Header -->
+                                    <Button Classes="SidebarItemButton"
+                                            Margin="0"
+                                            Padding="14,8"
+                                            CornerRadius="0"
+                                            BorderThickness="0,1,0,1"
+                                            BorderBrush="{DynamicResource BorderCommonBrush}"
+                                            Background="{DynamicResource CardSurfaceBrush}"
+                                            Command="{Binding ToggleExpandCommand}">
+                                        <Grid ColumnDefinitions="Auto, Auto, Auto, Auto, Auto">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="▾"
+                                                       FontSize="12"
+                                                       Width="16"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextWindowBrush}"
+                                                       IsVisible="{Binding IsExpanded}"/>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="▸"
+                                                       FontSize="12"
+                                                       Width="16"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextWindowBrush}"
+                                                       IsVisible="{Binding !IsExpanded}"/>
+
+                                            <controls:FaIcon Grid.Column="1"
+                                                             IconKey="{Binding IconKey}"
+                                                             IconSize="13"
+                                                             Width="20"
+                                                             Margin="4,0,8,0"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="{DynamicResource TextCommonActiveBrush}"/>
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding HeaderTitle}"
+                                                       FontFamily="{DynamicResource FontCommon}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextCommonActiveBrush}"
+                                                       VerticalAlignment="Center"/>
+
+                                            <Border Grid.Column="4"
+                                                    Background="{DynamicResource PinBadgeBackgroundBrush}"
+                                                    BorderBrush="{DynamicResource PinBadgeBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Margin="5,0"
+                                                    Padding="8,1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding AppCount}"
+                                                           FontFamily="{DynamicResource FontCommon}"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource PinBadgeForegroundBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+
+                                    <!-- TableView untuk Section ini -->
+                                    <TableView Classes="LibraryTableView"
+                                               IsVisible="{Binding IsExpanded}"
+                                               ItemsSource="{Binding Apps}"
+                                               SelectedItem="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow, Mode=TwoWay}"
+                                               CanUserResizeColumns="True"
+                                               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                               ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                               DoubleTapped="TableView_DoubleTapped"
+                                               PointerPressed="TableView_PointerPressed"
+                                               PointerMoved="TableView_PointerMoved"
+                                               PointerReleased="TableView_PointerReleased">
+
+                                        <!-- Context Menu Lengkap -->
+                                        <TableView.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="LAUNCH"
+                                                          Classes="MenuItemPrimary"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).LaunchRowCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Toggle Pin to Top"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).PinRowCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                                <MenuItem Header="Move to"
+                                                          ItemsSource="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).AllSections}">
+                                                    <MenuItem.Styles>
+                                                        <Style Selector="MenuItem > MenuItem" x:DataType="models:SectionModel">
+                                                            <Setter Property="Header" Value="{Binding Name}"/>
+                                                            <Setter Property="Command" Value="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).MoveSelectedRowToSectionCommand}"/>
+                                                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                                                        </Style>
+                                                    </MenuItem.Styles>
+                                                </MenuItem>
+                                                <MenuItem Header="Add to"
+                                                          ItemsSource="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).AllSections}">
+                                                    <MenuItem.Styles>
+                                                        <Style Selector="MenuItem > MenuItem" x:DataType="models:SectionModel">
+                                                            <Setter Property="Header" Value="{Binding Name}"/>
+                                                            <Setter Property="Command" Value="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).AddSelectedRowToSectionCommand}"/>
+                                                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                                                        </Style>
+                                                    </MenuItem.Styles>
+                                                </MenuItem>
+                                                <MenuItem Header="Remove from Section"
+                                                          IsVisible="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow.SectionId, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).RemoveRowFromSectionCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Browse Folder"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).OpenRowFolderCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                                <MenuItem Header="Properties"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).EditRowCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Soft Delete"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SoftDeleteRowCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                                <MenuItem Header="Hard Delete"
+                                                          Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).HardDeleteRowCommand}"
+                                                          CommandParameter="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SelectedRow}"/>
+                                            </ContextMenu>
+                                        </TableView.ContextMenu>
+
+                                        <TableView.Columns>
+                                            <!-- 1. Icon -->
+                                            <TableViewColumn Header=""
+                                                             Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColIconWidth, Mode=TwoWay}"
+                                                             CanUserResize="False">
+                                                <TableViewColumn.CellTemplate>
+                                                    <DataTemplate DataType="viewmodels:LibraryAppRow">
+                                                        <Border Width="22" Height="22"
+                                                                CornerRadius="4"
+                                                                ClipToBounds="True"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center">
+                                                            <Image Source="{Binding IconPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}"
+                                                                   Stretch="UniformToFill"/>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </TableViewColumn.CellTemplate>
+                                            </TableViewColumn>
+
+                                            <!-- 2. Title + Pin -->
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColTitleWidth, Mode=TwoWay}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="Title">
+                                                            <TextBlock Text="Title" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                                <TableViewColumn.CellTemplate>
+                                                    <DataTemplate DataType="viewmodels:LibraryAppRow">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}"
+                                                                       FontFamily="{DynamicResource FontCommon}"
+                                                                       FontSize="13"
+                                                                       Foreground="{DynamicResource TextCommonBrush}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       VerticalAlignment="Center"/>
+                                                            <Border IsVisible="{Binding IsPinned}"
+                                                                    Background="{DynamicResource PinBadgeBackgroundBrush}"
+                                                                    BorderBrush="{DynamicResource PinBadgeBorderBrush}"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="3"
+                                                                    Padding="4,1"
+                                                                    VerticalAlignment="Center">
+                                                                <TextBlock Text="PIN"
+                                                                           FontSize="9"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource PinBadgeForegroundBrush}"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </TableViewColumn.CellTemplate>
+                                            </TableViewColumn>
+
+                                            <!-- 3. Release Date -->
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColReleaseDateWidth, Mode=TwoWay}"
+                                                             x:DataType="viewmodels:LibraryAppRow"
+                                                             Binding="{Binding ReleaseDateDisplay}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="ReleaseDate">
+                                                            <TextBlock Text="Release Date" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                            </TableViewColumn>
+
+                                            <!-- 4. Last Launched -->
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColLastLaunchedWidth, Mode=TwoWay}"
+                                                             x:DataType="viewmodels:LibraryAppRow"
+                                                             Binding="{Binding LastLaunchedDisplay}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="LastLaunched">
+                                                            <TextBlock Text="Last Launched" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                            </TableViewColumn>
+
+                                            <!-- 5. User Rating 
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColUserRatingWidth, Mode=TwoWay}"
+                                                             x:DataType="viewmodels:LibraryAppRow"
+                                                             Binding="{Binding UserRating}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="UserRating">
+                                                            <TextBlock Text="User Rating" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                            </TableViewColumn>
+                                            -->
+
+                                            <!-- 6. App Directory -->
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColAppDirWidth, Mode=TwoWay}"
+                                                             x:DataType="viewmodels:LibraryAppRow"
+                                                             Binding="{Binding AppDirDisplay}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="AppDir">
+                                                            <TextBlock Text="App Directory" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                            </TableViewColumn>
+
+                                            <!-- 7. Launch Times -->
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColLaunchesWidth, Mode=TwoWay}"
+                                                             HorizontalContentAlignment="Left"
+                                                             x:DataType="viewmodels:LibraryAppRow"
+                                                             Binding="{Binding LaunchTimesDisplay}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="LaunchTimes">
+                                                            <TextBlock Text="Launch Times" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                            </TableViewColumn>
+
+                                            <!-- 8. Completion Status -->
+                                            <TableViewColumn Width="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).ColStatusWidth, Mode=TwoWay}"
+                                                             x:DataType="viewmodels:LibraryAppRow"
+                                                             Binding="{Binding CompletionStatusDisplay}">
+                                                <TableViewColumn.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                Command="{Binding #LibraryRoot.((viewmodels:LibraryViewModel)DataContext).SortByColumnCommand}" CommandParameter="CompletionStatus">
+                                                            <TextBlock Text="Status" FontSize="12" FontWeight="SemiBold"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </TableViewColumn.HeaderTemplate>
+                                            </TableViewColumn>
+                                        </TableView.Columns>
+
+                                    </TableView>
+
+                                </StackPanel>
+                            </Border>
+
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- ── KOLOM KANAN: Collapsible Filter Sidebar ── -->
+            <Border Grid.Column="1"
+                    Width="260"
+                    IsVisible="{Binding IsFilterPanelOpen}"
+                    Background="{DynamicResource SidebarBacgkroundBrush}"
+                    BorderBrush="{DynamicResource BorderCommonBrush}"
+                    BorderThickness="1,0,0,0">
+                <Grid RowDefinitions="Auto, *">
+
+                    <!-- Filter Header -->
+                    <Border Grid.Row="0"
+                            Padding="16,12"
+                            BorderBrush="{DynamicResource BorderCommonBrush}"
+                            BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="FILTERS"
+                                       FontFamily="{DynamicResource FontCommon}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       LetterSpacing="2"
+                                       Foreground="{DynamicResource TextWindowBrighterBrush}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1"
+                                    Content="Reset"
+                                    Classes="ButtonSecondary"
+                                    Padding="10,4"
+                                    MinWidth="0"
+                                    FontSize="11"
+                                    Command="{Binding ClearFiltersCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Filter Groups -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="16" Margin="16">
+
+                            <!-- App Type -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="TYPE" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource TextWindowBrush}"/>
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding AppTypeOptions}"
+                                          SelectedIndex="{Binding SelectedAppTypeIndex}"/>
+                            </StackPanel>
+
+                            <!-- Flags / Status -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="FLAGS" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource TextWindowBrush}"/>
+                                <CheckBox Content="Installed Only" IsChecked="{Binding OnlyInstalled}"/>
+                                <CheckBox Content="Favorites Only" IsChecked="{Binding OnlyFavorites}"/>
+                                <CheckBox Content="Pinned Only" IsChecked="{Binding OnlyPinned}"/>
+                            </StackPanel>
+
+                            <Separator Background="{DynamicResource BorderCommonBrush}"/>
+
+                            <!-- Sections -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="SECTIONS" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource TextWindowBrush}"/>
+                                <ItemsControl ItemsSource="{Binding FilterSections}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="viewmodels:LibraryFilterOption">
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Genres -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="GENRES" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource TextWindowBrush}"/>
+                                <ItemsControl ItemsSource="{Binding FilterGenres}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="viewmodels:LibraryFilterOption">
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Platforms -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="PLATFORMS" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource TextWindowBrush}"/>
+                                <ItemsControl ItemsSource="{Binding FilterPlatforms}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="viewmodels:LibraryFilterOption">
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- Tags -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="TAGS" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource TextWindowBrush}"/>
+                                <ItemsControl ItemsSource="{Binding FilterTags}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="viewmodels:LibraryFilterOption">
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</UserControl>

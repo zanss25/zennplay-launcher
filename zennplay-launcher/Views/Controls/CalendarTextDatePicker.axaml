@@ -62,19 +62,11 @@
                            Placement="Bottom"
                            IsLightDismissEnabled="True">
                         
-                        <Border Background="{DynamicResource PopupBackgroundBrush}"
-                                BorderBrush="{DynamicResource PopupBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="4"
-                                Margin="0,4,0,0">
-                            
-                            <!-- Kontrol Kalender Klasik Avalonia -->
-                            <Calendar x:Name="PART_Calendar"
-                                      SelectedDate="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                      DisplayDate="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}}"
-                                      SelectionMode="SingleDate"/>
-                        </Border>
+                        <!-- Kontrol Kalender Klasik Avalonia -->
+                        <Calendar x:Name="PART_Calendar"
+                                    SelectedDate="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                    DisplayDate="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}}"
+                                    SelectionMode="SingleDate"/>
                     </Popup>
                 </Grid>
             </ControlTemplate>

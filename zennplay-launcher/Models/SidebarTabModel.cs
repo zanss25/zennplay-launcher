@@ -18,10 +18,10 @@ namespace zennplay_launcher.Models
     {
         public static List<SidebarTabModel> DefaultTabs =>
         [
-            new SidebarTabModel { Id = "library", Name = "Library", Icon = "LibIcon" },
-            new SidebarTabModel { Id = "favorites", Name = "Favorites", Icon = "StarIcon" },
-            new SidebarTabModel { Id = "boards", Name = "Boards", Icon = "BoardIcon" },
-            new SidebarTabModel { Id = "relics", Name = "Relics", Icon = "TrophyIcon" }
+            new SidebarTabModel { Id = "library", Name = "Library", Icon = "folder" },
+            new SidebarTabModel { Id = "favorites", Name = "Favorites", Icon = "star" },
+            new SidebarTabModel { Id = "boards", Name = "Boards", Icon = "columns" },
+            new SidebarTabModel { Id = "relics", Name = "Relics", Icon = "trophy" }
         ];
     }
 

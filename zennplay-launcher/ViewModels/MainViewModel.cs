@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using zennplay_launcher.Models;
+using zennplay_launcher.Services;
 using zennplay_launcher.Services.Messages;
 using zennplay_launcher.Services.Repositories;
 using zennplay_launcher.Themes;
@@ -25,11 +26,13 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private object? _currentView;
 
-    // Repositories
+    // Repositories & Services
     private readonly SectionRepository _sectionRepo = new();
+    private readonly IDialogService _dialogService = new DialogService();
 
     // Child ViewModels
     private readonly SectionViewModel _sectionViewModel = new();
+    private readonly LibraryViewModel _libraryViewModel = new();
     // Ganti ini ke ViewModel WorkInProgress jika sudah dibuat terpisah
     private readonly WorkInProgressViewModel _workInProgressViewModel = new();
 
@@ -89,6 +92,7 @@ public partial class MainViewModel : ViewModelBase
 
     public async Task LoadSectionsAsync()
     {
+        var previousSelectedId = SelectedSection?.Id;
         var dbSections = await _sectionRepo.GetAllSectionsAsync();
 
         Sections.Clear();
@@ -97,10 +101,83 @@ public partial class MainViewModel : ViewModelBase
             Sections.Add(section);
         }
 
-        // Set item pertama sebagai default selected jika list tidak kosong
-        if (Sections.Any() && SelectedSection == null && SelectedSidebarTab == null)
+        if (Sections.Any() && SelectedSidebarTab == null)
         {
-            SelectedSection = Sections.First();
+            if (previousSelectedId.HasValue)
+            {
+                SelectedSection = Sections.FirstOrDefault(s => s.Id == previousSelectedId.Value) ?? Sections.First();
+            }
+            else
+            {
+                int startIdx = App.ActiveConfig.General.DefaultStartingSectionId;
+                SelectedSection = (startIdx > 0 && startIdx <= Sections.Count)
+                    ? Sections[startIdx - 1]
+                    : Sections.First();
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenSettingsAsync()
+    {
+        await _dialogService.ShowSettingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task AddSectionAsync()
+    {
+        await _dialogService.ShowSectionPropertiesAsync();
+    }
+
+    [RelayCommand]
+    private async Task EditSectionAsync(SectionModel? section)
+    {
+        if (section == null) return;
+        await _dialogService.ShowSectionPropertiesAsync(section);
+    }
+
+    [RelayCommand]
+    private async Task DeleteSectionAsync(SectionModel? section)
+    {
+        if (section == null) return;
+
+        if (Sections.Count <= 1)
+        {
+            await _dialogService.ShowConfirmAsync(
+                title: "Cannot Delete Section",
+                message: "You cannot delete the last remaining section. At least one section must exist in your library.",
+                action: "Ok",
+                showCancel: false
+            );
+            return;
+        }
+
+        bool confirmed = await _dialogService.ShowConfirmAsync(
+            title: "Delete Section",
+            message: $"WARNING: You are about to permanently delete the \"{section.Name}\" section!\n\n" +
+                     "All apps and games inside this section will be UNASSIGNED from it (the apps themselves will NOT be deleted). " +
+                     "You can still view and configure them in the Library tab, where you will be able to reassign them later (note: the Library tab is still under development).\n\n" +
+                     "This action cannot be undone. Are you sure you want to proceed?",
+            action: "Delete Section",
+            showCancel: true,
+            cancel: "Cancel"
+        );
+
+        if (!confirmed) return;
+
+        try
+        {
+            await _sectionRepo.DeleteSectionAsync(section.Id, SectionRepository.SectionDeleteMode.MoveToUnassigned);
+            WeakReferenceMessenger.Default.Send(new SectionsUpdatedMessage());
+        }
+        catch (InvalidOperationException ex)
+        {
+            await _dialogService.ShowConfirmAsync(
+                title: "Cannot Delete Section",
+                message: ex.Message,
+                action: "Ok",
+                showCancel: false
+            );
         }
     }
 
@@ -133,6 +210,9 @@ public partial class MainViewModel : ViewModelBase
         switch (value.Id)
         {
             case "library":
+                CurrentView = _libraryViewModel;
+                _ = _libraryViewModel.InitializeAsync();
+                break;
             case "favorites":
             case "boards":
             case "relics":

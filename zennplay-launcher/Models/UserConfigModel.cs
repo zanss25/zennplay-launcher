@@ -32,7 +32,8 @@ namespace zennplay_launcher.Models
     public enum SectionViewModes
     {
         GridView,
-        ListView
+        ListView,
+        PanelView
     }
 
     // ============================================================

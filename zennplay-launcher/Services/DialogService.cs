@@ -65,6 +65,50 @@ namespace zennplay_launcher.Services
             return win.IsSaved;
         }
 
+        public async Task<bool> ShowSectionPropertiesAsync(SectionModel? section = null)
+        {
+            var parent = GetActiveWindow();
+            if (parent == null) return false;
+
+            var win = new SectionPropertiesWindow();
+            var vm = new SectionPropertiesViewModel();
+            await vm.InitializeAsync(section);
+
+            vm.RequestClose += () => win.Close(vm.IsSaved);
+            win.DataContext = vm;
+
+            return await win.ShowDialog<bool>(parent);
+        }
+
+        public async Task<string?> ShowIconPickerAsync(string? currentIconKey = null)
+        {
+            var parent = GetActiveWindow();
+            if (parent == null) return null;
+
+            var win = new IconPickerWindow();
+            var vm = new IconPickerViewModel(currentIconKey);
+
+            vm.RequestClose += (selectedKey) => win.Close(selectedKey);
+            win.DataContext = vm;
+
+            return await win.ShowDialog<string?>(parent);
+        }
+
+        public async Task ShowSettingsAsync()
+        {
+            var parent = GetActiveWindow();
+            if (parent == null) return;
+
+            var win = new SettingsWindow();
+            var vm = new SettingsViewModel
+            {
+                StorageProvider = win.StorageProvider
+            };
+
+            win.DataContext = vm;
+            await win.ShowDialog(parent);
+        }
+
         public async Task<bool> ShowAppActionPropertiesAsync(AppActionModel action)
         {
             var parent = GetActiveWindow();

@@ -16,7 +16,7 @@
     <MenuItem Header="Add to"
               ItemsSource="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).AllSections}">
         <MenuItem.Styles>
-            <Style Selector="MenuItem" x:DataType="models:SectionModel">
+            <Style Selector="MenuItem > MenuItem" x:DataType="models:SectionModel">
                 <Setter Property="Header" Value="{Binding Name}"/>
             </Style>
         </MenuItem.Styles>
@@ -34,6 +34,5 @@
     <MenuItem Header="Hard Delete"
               Command="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).HardDeleteAppCommand}"
               CommandParameter="{Binding}"/>
-    <Separator/>
 
 </ContextMenu>

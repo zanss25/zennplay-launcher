@@ -313,6 +313,36 @@
         </Style>
     </Style>
 
+    <!-- Button Sidebar Item (serasi dengan ListBox.ListBoxPrimary ListBoxItem) -->
+    <Style Selector="Button.SidebarItemButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextListBoxItemBrush}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontCommon}"/>
+        <Setter Property="FontWeight" Value="Regular"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Margin" Value="2,2,2,0"/>
+        <Setter Property="BorderThickness" Value="0.5"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ListBoxItemBackgroundHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ListBoxItemBackgroundHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ListBoxItemBorderSelectedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrush}"/>
+        </Style>
+    </Style>
+
     <!-- Window Control Button (Close, Minimize, Maximize) -->
     <Style Selector="Button.ControlButton">
         <Setter Property="Background" Value="Transparent"/>
@@ -797,6 +827,397 @@
 
     <Style Selector="TableView.TableViewRow">
         <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <!-- Library Explorer Row -->
+    <Style Selector="Border.LibraryTableRow">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderCommonBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,0.5"/>
+        <Setter Property="Padding" Value="16,7"/>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource TableViewCommonRowHoverBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Style>
+
+    <Style Selector="Border.LibrarySectionDropActive">
+        <Setter Property="BorderBrush" Value="{DynamicResource SelectionRectBorderBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SelectionRectBrush}"/>
+    </Style>
+
+    <!-- TableView (Library Explorer) -->
+    <Style Selector="TableView.LibraryTableView">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontCommon}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <ControlTemplate TargetType="TableView">
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid RowDefinitions="Auto, *">
+                        <TableViewColumnHeadersPresenter Grid.Row="0"
+                                                         Background="{DynamicResource TableViewCommonHeaderBrush}"/>
+                        <ScrollViewer Grid.Row="1"
+                                      Name="PART_ScrollViewer"
+                                      HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="TableView.LibraryTableView TableViewColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource TableViewCommonHeaderBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextWindowBrighterBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TableViewCommonHeaderBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontCommon}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <ControlTemplate TargetType="TableViewColumnHeader">
+                <Grid ColumnDefinitions="*, Auto">
+                    <Border Grid.Column="0" Grid.ColumnSpan="2"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                    <Thumb Name="PART_Resizer"
+                           Grid.Column="1"
+                           Width="6"
+                           Cursor="SizeWestEast"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Stretch">
+                        <Thumb.Template>
+                            <ControlTemplate>
+                                <Border Background="Transparent"/>
+                            </ControlTemplate>
+                        </Thumb.Template>
+                    </Thumb>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource TableViewCommonHeaderHoverBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrush}"/>
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="{DynamicResource TableViewCommonHeaderPressedBrush}"/>
+        </Style>
+    </Style>
+
+    <Style Selector="TableView.LibraryTableView TableViewRow">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderCommonBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,0.5"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="CornerRadius" Value="0"/>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TableViewCommonRowHoverBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="^:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TableViewCommonRowActiveBrush}"/>
+        </Style>
+    </Style>
+
+    <Style Selector="TableView.LibraryTableView TableViewCell">
+        <Setter Property="Padding" Value="10,4"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
+    </Style>
+
+    <!-- ToggleSwitch -->
+    <Style Selector="ToggleSwitch">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Name="Root" Width="40" Height="20" Background="Transparent">
+                    <Border Name="Track"
+                            Width="36" Height="14"
+                            CornerRadius="7"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+
+                    <!-- Wajib ada: nama part ini dicari oleh kelas ToggleSwitch -->
+                    <Panel Name="PART_MovingKnobs"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch">
+                        <Border Name="Knob"
+                                Width="20" Height="20"
+                                CornerRadius="10"
+                                BorderThickness="1"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform"
+                                                                   Duration="0:0:0.16"
+                                                                   Easing="CubicEaseOut"/>
+                                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                    </Panel>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- OFF -->
+    <Style Selector="ToggleSwitch /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource ToggleTrackOffBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ToggleTrackOffBorderBrush}"/>
+    </Style>
+    <Style Selector="ToggleSwitch /template/ Border#Knob">
+        <Setter Property="Background" Value="{DynamicResource ToggleKnobOffBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ToggleKnobBorderBrush}"/>
+        <Setter Property="RenderTransform" Value="translateX(0px)"/>
+    </Style>
+    <Style Selector="ToggleSwitch:pointerover /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource ToggleTrackOffHoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ToggleTrackOffBorderHoverBrush}"/>
+    </Style>
+    <Style Selector="ToggleSwitch:pointerover /template/ Border#Knob">
+        <Setter Property="Background" Value="{DynamicResource ToggleKnobOffHoverBrush}"/>
+    </Style>
+
+    <!-- ON -->
+    <Style Selector="ToggleSwitch:checked /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource AccentCommonBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentCommonBrush}"/>
+    </Style>
+    <Style Selector="ToggleSwitch:checked /template/ Border#Knob">
+        <Setter Property="Background" Value="{DynamicResource ToggleKnobOnBrush}"/>
+        <Setter Property="RenderTransform" Value="translateX(20px)"/>
+    </Style>
+    <Style Selector="ToggleSwitch:checked:pointerover /template/ Border#Track">
+        <Setter Property="Background" Value="{DynamicResource AccentCommonHoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentCommonHoverBrush}"/>
+    </Style>
+    <Style Selector="ToggleSwitch:checked:pointerover /template/ Border#Knob">
+        <Setter Property="Background" Value="{DynamicResource ToggleKnobOnBrush}"/>
+    </Style>
+
+    <Style Selector="ToggleSwitch:disabled /template/ Grid#Root">
+        <Setter Property="Opacity" Value="0.4"/>
+    </Style>
+
+    <!-- Calendar -->
+    <Style Selector="Calendar">
+        <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontCommon}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style Selector="CalendarItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Tombol header & navigasi -->
+    <Style Selector="CalendarItem /template/ Button">
+        <Setter Property="Foreground" Value="{DynamicResource TextWindowBrighterBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="NavBg" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CalendarItem /template/ Button#PART_HeaderButton">
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="CalendarItem /template/ Button /template/ Border#NavBg">
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="CalendarItem /template/ Button:pointerover /template/ Border#NavBg">
+        <Setter Property="Background" Value="{DynamicResource BtnPopupHoverBrush}"/>
+    </Style>
+    <Style Selector="CalendarItem /template/ Button:pressed /template/ Border#NavBg">
+        <Setter Property="Background" Value="{DynamicResource BtnPopupPressedBrush}"/>
+    </Style>
+
+    <!-- Nama hari (S M T W T F S) -->
+    <Style Selector="CalendarItem /template/ Grid#PART_MonthView > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextWindowBrush}"/>
+    </Style>
+
+    <!-- Tanggal -->
+    <Style Selector="CalendarDayButton">
+        <Setter Property="MinWidth" Value="34"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <Border Name="Pill"
+                            Width="30" Height="30"
+                            CornerRadius="15"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="Center"
+                                          VerticalContentAlignment="Center"/>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CalendarDayButton /template/ Border#Pill">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="CalendarDayButton:pointerover /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource BtnPopupHoverBrush}"/>
+    </Style>
+    <Style Selector="CalendarDayButton:pressed /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource BtnPopupPressedBrush}"/>
+    </Style>
+    <Style Selector="CalendarDayButton:today /template/ Border#Pill">
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBoxBorderActiveBrush}"/>
+    </Style>
+    <!-- harus setelah pointerover/pressed agar menang -->
+    <Style Selector="CalendarDayButton:selected">
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrighterBrush}"/>
+    </Style>
+    <Style Selector="CalendarDayButton:selected /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource TextBoxBorderActiveBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBoxBorderActiveBrush}"/>
+    </Style>
+    <Style Selector="CalendarDayButton:inactive">
+        <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+    <Style Selector="CalendarDayButton:blackout">
+        <Setter Property="Opacity" Value="0.25"/>
+    </Style>
+
+    <!-- Tampilan bulan/tahun (saat header diklik) -->
+    <Style Selector="CalendarButton">
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent" Padding="3">
+                    <Border Name="Pill" CornerRadius="8" BorderThickness="1">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="Center"
+                                          VerticalContentAlignment="Center"/>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CalendarButton /template/ Border#Pill">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="CalendarButton:pointerover /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource BtnPopupHoverBrush}"/>
+    </Style>
+    <Style Selector="CalendarButton:pressed /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource BtnPopupPressedBrush}"/>
+    </Style>
+    <Style Selector="CalendarButton:selected">
+        <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrighterBrush}"/>
+    </Style>
+    <Style Selector="CalendarButton:selected /template/ Border#Pill">
+        <Setter Property="Background" Value="{DynamicResource TextBoxBorderActiveBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource TextBoxBorderActiveBrush}"/>
+    </Style>
+    <Style Selector="CalendarButton:inactive">
+        <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+
+    <Style Selector="CalendarItem">
+        <Setter Property="Background" Value="{DynamicResource PopupBackgroundBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <!-- Background Layer -->
+    <Style Selector="CalendarItem /template/ Border#BackgroundLayer">
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+
+    <!-- MonthView -->
+    <Style Selector="CalendarItem /template/ Grid#PART_MonthView">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- YearView -->
+    <Style Selector="CalendarItem /template/ Grid#PART_MonthView">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Background" Value="#00000000"/>
     </Style>
 
 </Styles>

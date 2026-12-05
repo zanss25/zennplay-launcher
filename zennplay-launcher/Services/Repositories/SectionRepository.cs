@@ -220,6 +220,77 @@ namespace zennplay_launcher.Services.Repositories
             return rowsAffected > 0;
         }
 
+        /// <summary>
+        /// Mengambil seluruh relasi app_id -> section_id untuk keperluan grouping di Library.
+        /// </summary>
+        public async Task<List<(Guid AppId, Guid SectionId)>> GetAllAppSectionMappingsAsync()
+        {
+            await using var conn = (DbConnection)DatabaseHelper.GetOpenConnection();
+            string sql = "SELECT app_id AS AppId, section_id AS SectionId FROM app_sections;";
+            var rows = await conn.QueryAsync<(Guid AppId, Guid SectionId)>(sql);
+            return rows.ToList();
+        }
+
+        /// <summary>
+        /// Memindahkan app dari sourceSectionId ke targetSectionId (atau Unassigned jika targetSectionId null).
+        /// </summary>
+        public async Task<bool> MoveAppBetweenSectionsAsync(Guid appId, Guid? sourceSectionId, Guid? targetSectionId)
+        {
+            if (sourceSectionId == targetSectionId) return false;
+
+            await using var conn = (DbConnection)DatabaseHelper.GetOpenConnection();
+            await using var transaction = await conn.BeginTransactionAsync();
+
+            try
+            {
+                string appIdStr = appId.ToString();
+
+                if (sourceSectionId.HasValue)
+                {
+                    string sqlDelete = "DELETE FROM app_sections WHERE app_id = @AppId AND section_id = @SourceSectionId;";
+                    await conn.ExecuteAsync(sqlDelete, new
+                    {
+                        AppId = appIdStr,
+                        SourceSectionId = sourceSectionId.Value.ToString()
+                    }, transaction);
+                }
+
+                if (targetSectionId.HasValue)
+                {
+                    string sqlInsert = "INSERT OR IGNORE INTO app_sections (app_id, section_id) VALUES (@AppId, @TargetSectionId);";
+                    await conn.ExecuteAsync(sqlInsert, new
+                    {
+                        AppId = appIdStr,
+                        TargetSectionId = targetSectionId.Value.ToString()
+                    }, transaction);
+                }
+
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Menghapus app dari satu section tertentu.
+        /// </summary>
+        public async Task<bool> RemoveAppFromSectionAsync(Guid appId, Guid sectionId)
+        {
+            await using var conn = (DbConnection)DatabaseHelper.GetOpenConnection();
+            string sql = "DELETE FROM app_sections WHERE app_id = @AppId AND section_id = @SectionId;";
+            int rowsAffected = await conn.ExecuteAsync(sql, new
+            {
+                AppId = appId.ToString(),
+                SectionId = sectionId.ToString()
+            });
+
+            return rowsAffected > 0;
+        }
+
         #endregion
 
         #region 4. DELETE SECTION (WITH SAFEGUARDS)

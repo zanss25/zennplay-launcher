@@ -1,0 +1,452 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:models="using:zennplay_launcher.Models"
+        xmlns:viewmodels="using:zennplay_launcher.ViewModels"
+        xmlns:views="using:zennplay_launcher.Views"
+        xmlns:controls="using:zennplay_launcher.Views.Controls"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+        Width="900" Height="600"
+        MinWidth="760" MinHeight="500"
+        x:Class="zennplay_launcher.Views.SettingsWindow"
+        x:DataType="viewmodels:SettingsViewModel"
+        Title="Settings"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        WindowDecorations="Full">
+
+    <Grid RowDefinitions="Auto, *">
+
+        <!-- ═══ TITLE BAR ═══ -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" MinHeight="35"
+                    Background="{DynamicResource CommonTitleBackgroundBrush}">
+            <TextBlock Classes="TitleText"
+                       Text="SETTINGS"
+                       Margin="30,0"/>
+        </StackPanel>
+        <views:TitleBarView x:Name="TitleBar" Grid.Row="0"/>
+
+        <!-- ═══ BODY: Left Sidebar + Right Settings Content ═══ -->
+        <Grid Grid.Row="1" ColumnDefinitions="220, *">
+
+            <!-- ── LEFT SIDEBAR ── -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SidebarBacgkroundBrush}"
+                    BorderBrush="{DynamicResource BorderCommonBrush}"
+                    BorderThickness="0,0,1,0"
+                    Padding="16,20,16,16">
+                <Grid RowDefinitions="Auto, *, Auto">
+
+                    <!-- Brand ZENN + Version -->
+                    <StackPanel Grid.Row="0" Spacing="2" Margin="6,0,0,22">
+                        <TextBlock Text="{Binding BrandLabel}"
+                                   Classes="LogoText"
+                                   FontSize="24"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="{Binding AppVersionLabel}"
+                                   FontFamily="{DynamicResource FontCommon}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextWindowBrush}"/>
+                    </StackPanel>
+
+                    <!-- Category List -->
+                    <ListBox Grid.Row="1"
+                             Classes="ListBoxPrimary"
+                             ItemsSource="{Binding SettingsTabs}"
+                             SelectedItem="{Binding SelectedTab}"
+                             Background="Transparent"
+                             BorderBrush="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="models:BasicTabModel">
+                                <Grid ColumnDefinitions="Auto, *" Height="24">
+                                    <controls:FaIcon Grid.Column="0"
+                                                     IconKey="{Binding Icon}"
+                                                     IconSize="14"
+                                                     Width="20"
+                                                     VerticalAlignment="Center"
+                                                     HorizontalAlignment="Center"
+                                                     Margin="2,0,0,0"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               VerticalAlignment="Center"
+                                               Margin="10,0,0,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Auto-save indicator (tanpa tombol Apply) -->
+                    <TextBlock Grid.Row="2"
+                               Text="Changes are saved automatically"
+                               FontFamily="{DynamicResource FontCommon}"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextWindowBrush}"
+                               Opacity="0.65"
+                               Margin="6,8,0,0"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+
+            <!-- ── RIGHT CONTENT AREA ── -->
+            <Grid Grid.Column="1" RowDefinitions="Auto, *" Margin="32,24,32,24">
+
+                <!-- Category Header -->
+                <TextBlock Grid.Row="0"
+                           Text="{Binding SelectedTab.Name}"
+                           FontFamily="{DynamicResource FontCommon}"
+                           FontSize="22"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextCommonActiveBrush}"
+                           Margin="0,0,0,18"/>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="0">
+
+                        <!-- ═══════════════════════════════════════════
+                             1. GENERAL
+                             ═══════════════════════════════════════════ -->
+                        <StackPanel IsVisible="{Binding IsGeneralTab}" Spacing="0">
+
+                            <!-- Default Starting Section -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Default Starting Section" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Choose which section is selected when ZennPlay starts" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding StartingSectionOptions}"
+                                              DisplayMemberBinding="{Binding DisplayName}"
+                                              SelectedItem="{Binding SelectedStartingSection}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Default View Mode -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Default View Mode" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Set the default layout mode when opening a section" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding ViewModeOptions}"
+                                              DisplayMemberBinding="{Binding DisplayName}"
+                                              SelectedItem="{Binding SelectedDefaultViewMode}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Default Sort Option -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Default Sort Option" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Set the default sorting method for apps in sections" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding SortOptions}"
+                                              DisplayMemberBinding="{Binding DisplayName}"
+                                              SelectedItem="{Binding SelectedDefaultSort}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Post-Launch Action -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Post-Launch Action" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Set the launcher's window behavior once an app is running" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding PostLaunchActionOptions}"
+                                              DisplayMemberBinding="{Binding DisplayName}"
+                                              SelectedItem="{Binding SelectedPostLaunchAction}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Bypass Launch Action Modifier -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Bypass Launch Action Modifier" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Hold this key when clicking Launch to choose an alternate action" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding ModifierOptions}"
+                                              DisplayMemberBinding="{Binding DisplayName}"
+                                              SelectedItem="{Binding SelectedBypassModifier}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Close to Tray -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Close Launcher to Tray" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Hide to system tray when closed instead of exiting" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding CloseToTray}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Start at Login -->
+                            <Border Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Start at Login" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Automatically launch ZennPlay when you sign in to your OS" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding StartAtLogin}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+
+                        <!-- ═══════════════════════════════════════════
+                             2. APPEARANCE
+                             ═══════════════════════════════════════════ -->
+                        <StackPanel IsVisible="{Binding IsAppearanceTab}" Spacing="0">
+
+                            <!-- Active Theme -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Color Theme" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Select the active color scheme for the launcher" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding AvailableThemes}"
+                                              SelectedItem="{Binding ActiveTheme}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Common Font -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Common Font" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Font family used for general UI labels and descriptions" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding AvailableFonts}"
+                                              SelectedItem="{Binding ActiveFontCommon}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Primary Font -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Primary Font" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Font family used for primary titles and headings" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding AvailableFonts}"
+                                              SelectedItem="{Binding ActiveFontPrimary}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Enable Window Blur -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Enable Window Blur" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Apply background blur behind hero banners and overlays" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding EnableWindowBlur}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Blur Intensity -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Blur Intensity" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Adjust the blur radius applied to background art (0–100)" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Slider Width="160" Minimum="0" Maximum="100" Value="{Binding BlurIntensity}"/>
+                                        <TextBlock Text="{Binding BlurIntensity}" Width="32" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Dim Opacity -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Background Dim Opacity" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Adjust darkness overlay over background artwork (0–100%)" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Slider Width="160" Minimum="0" Maximum="100" Value="{Binding DimOpacity}"/>
+                                        <TextBlock Text="{Binding DimOpacity, StringFormat={}{0:0}%}" Width="36" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Cover Rounded Corners -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Rounded Cover Corners" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Round the corners of game cover cards in Grid View" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding CoverRoundedCorners}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Cover Corner Radius -->
+                            <Border Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Cover Corner Radius" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Corner radius in pixels when rounded covers are enabled" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Slider Width="160" Minimum="0" Maximum="24" Value="{Binding CoverCornerRadius}"/>
+                                        <TextBlock Text="{Binding CoverCornerRadius}" Width="32" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+
+                        <!-- ═══════════════════════════════════════════
+                             3. DIRECTORIES
+                             ═══════════════════════════════════════════ -->
+                        <StackPanel IsVisible="{Binding IsDirectoriesTab}" Spacing="0">
+
+                            <!-- Default Apps Directory -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Default Apps Directory" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    <TextBlock Text="Default root folder used when scanning or adding new apps/games" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding DefaultAppsDir}" PlaceholderText="Not set..."/>
+                                        <Button Grid.Column="1" Content="Browse..." Classes="ButtonSecondary" MinWidth="90" Command="{Binding BrowseDefaultAppsDirCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Default Covers Source Directory -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Default Covers Source Directory" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    <TextBlock Text="Initial folder opened when picking cover artwork" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding DefaultCoversSourceDir}" PlaceholderText="Not set..."/>
+                                        <Button Grid.Column="1" Content="Browse..." Classes="ButtonSecondary" MinWidth="90" Command="{Binding BrowseDefaultCoversDirCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Default Icons Source Directory -->
+                            <Border Padding="0,14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Default Icons Source Directory" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    <TextBlock Text="Initial folder opened when picking custom app icons" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding DefaultIconsSourceDir}" PlaceholderText="Not set..."/>
+                                        <Button Grid.Column="1" Content="Browse..." Classes="ButtonSecondary" MinWidth="90" Command="{Binding BrowseDefaultIconsDirCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+
+                        <!-- ═══════════════════════════════════════════
+                             4. BACKUP
+                             ═══════════════════════════════════════════ -->
+                        <StackPanel IsVisible="{Binding IsBackupTab}" Spacing="0">
+
+                            <!-- Enable Auto Backup -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Enable Auto Backup" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Automatically back up your ZennPlay database and settings" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding EnableAutoBackup}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Auto Backup Frequency -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Auto Backup Frequency (Days)" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="How often automatic backups are created (1–90 days)" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Slider Width="160" Minimum="1" Maximum="90" Value="{Binding AutoBackupFrequency}"/>
+                                        <TextBlock Text="{Binding AutoBackupFrequency, StringFormat={}{0:0}d}" Width="36" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Custom Backup Destination -->
+                            <Border Padding="0,14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Custom Backup Destination" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    <TextBlock Text="Leave empty to use the default ZennPlay backup folder" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding BackupCustomDestination}" PlaceholderText="Default backup location..."/>
+                                        <Button Grid.Column="1" Content="Browse..." Classes="ButtonSecondary" MinWidth="90" Command="{Binding BrowseBackupDestinationCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+
+                        <!-- ═══════════════════════════════════════════
+                             5. ADVANCED
+                             ═══════════════════════════════════════════ -->
+                        <StackPanel IsVisible="{Binding IsAdvancedTab}" Spacing="0">
+
+                            <!-- Enable Logging -->
+                            <Border Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Enable Diagnostic Logging" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Write detailed diagnostic logs to help troubleshoot issues" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding EnableLogging}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</Window>

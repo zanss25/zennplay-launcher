@@ -8,6 +8,7 @@ using zennplay_launcher.Models;
 
 namespace zennplay_launcher.Services.Platforms;
 
+[System.Runtime.Versioning.SupportedOSPlatform("linux")]
 public class LinuxAppService : IAppPlatformService
 {
     private static readonly HashSet<string> SubfolderNames = new(StringComparer.OrdinalIgnoreCase)
@@ -109,19 +110,24 @@ public class LinuxAppService : IAppPlatformService
         return scanner.GetInstalledApps();
     }
 
-    public Task LaunchAppAsync(string targetPath, string workingDir, string arguments)
+    public Task<int?> LaunchAppAsync(string targetPath, string workingDir, string arguments, Guid appId)
     {
-        var startInfo = new ProcessStartInfo
+        var psi = new ProcessStartInfo
         {
             FileName = targetPath,
-            WorkingDirectory = string.IsNullOrWhiteSpace(workingDir) ? Path.GetDirectoryName(targetPath) : workingDir,
+            WorkingDirectory = workingDir,
             Arguments = arguments,
-            UseShellExecute = false
+            UseShellExecute = false // wajib agar Environment dipakai
         };
 
-        Process.Start(startInfo);
-        return Task.CompletedTask;
+        if (appId != Guid.Empty)
+            psi.Environment["ZENN_APP_ID"] = appId.ToString();
+
+        using var p = Process.Start(psi);
+        return Task.FromResult<int?>(p?.Id);
     }
+
+    public IAppProcessTracker CreateTracker(Guid appId, int rootPid) => new LinuxProcessTracker(appId, rootPid);
 
     private static (string Name, string ExecPath, string WorkingDirectory) ParseDesktopFile(string path)
     {

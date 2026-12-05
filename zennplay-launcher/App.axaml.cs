@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using System;
@@ -48,12 +49,30 @@ public partial class App : Application
 
         ConfigServices.CreateDefaultConfig();
 
+        if (!string.IsNullOrWhiteSpace(ActiveConfig.Appearance.ActiveTheme))
+        {
+            Themes.ThemeManager.SetColorScheme(ActiveConfig.Appearance.ActiveTheme);
+        }
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
             {
                 DataContext = new MainViewModel(),
             };
+
+            Program.InstanceGuard!.ActivationRequested += () =>
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    var w = desktop.MainWindow;
+                    if (w == null) return;
+                    if (w.WindowState == WindowState.Minimized)
+                        w.WindowState = WindowState.Normal;
+                    w.Show();
+                    w.Activate();
+                });
+
+            Program.InstanceGuard.StartListening();
         }
 
         base.OnFrameworkInitializationCompleted();

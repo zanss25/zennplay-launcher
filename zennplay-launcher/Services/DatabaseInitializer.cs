@@ -547,7 +547,7 @@ namespace zennplay_launcher.Services
                 {
                     new { Name = "Games", Desc = "Main game collection", SortOrder=1, Icon = "gamepad", AppType="Game", IsGame = 1, IsExcluded = 0 },
                     new { Name = "Tools", Desc = "Utilities, Mod Organizers, and Tweakers", SortOrder=1, Icon = "wrench", AppType="Tool", IsGame = 0, IsExcluded = 1 },
-                    new { Name = "Emulators", Desc = "Console and handheld emulators", SortOrder=1, Icon = "cpu", AppType = "Emulator", IsGame = 0, IsExcluded = 1 }
+                    new { Name = "Emulators", Desc = "Console and handheld emulators", SortOrder=1, Icon = "layer-group", AppType = "Emulator", IsGame = 0, IsExcluded = 1 }
                 };
 
                 using (var transaction = connection.BeginTransaction())

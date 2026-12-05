@@ -1,11 +1,13 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Metadata;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -21,9 +23,12 @@ using zennplay_launcher.Views.Controls;
 
 namespace zennplay_launcher.ViewModels
 {
-    public partial class SectionViewModel : ViewModelBase
+    public partial class SectionViewModel : ViewModelBase, 
+        IRecipient<AppStartedMessage>, IRecipient<AppExitedMessage>
     {
-        [ObservableProperty] private bool _isViewingDetail = false;
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsNoAppInfoVisible))]
+        private bool _isViewingDetail = false;
 
         [ObservableProperty] private SectionModel _currentSection = new();
         private readonly IDialogService _dialogService = new DialogService();
@@ -33,7 +38,17 @@ namespace zennplay_launcher.ViewModels
         private readonly SectionRepository _sectionRepo = new();
         private readonly LaunchSessionRepository _launchSessionRepo = new();
         private CancellationTokenSource? _searchCts;
-        [ObservableProperty] private ObservableCollection<AppModel> _displayedApps = [];
+        private readonly AppLaunchService _launchService = new();
+
+        public void Receive(AppStartedMessage m) => RefreshIfMine(m.AppId);
+        public void Receive(AppExitedMessage m) => RefreshIfMine(m.AppId);
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsNoAppInfoVisible))]
+        private ObservableCollection<AppModel> _displayedApps = [];
+
+        public bool IsNoAppInfoVisible => !IsViewingDetail && DisplayedApps.Count == 0;
+
         [ObservableProperty] private ObservableCollection<SectionModel> _allSections = [];
         [ObservableProperty] private ObservableCollection<AppActionModel> _selectedAppActions = [];
 
@@ -43,7 +58,9 @@ namespace zennplay_launcher.ViewModels
         [ObservableProperty] private string _searchQuery = string.Empty;
 
         // Properti app terpilih
-        [ObservableProperty] private AppModel? _selectedApp;
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsCoverAvailable))]
+        private AppModel? _selectedApp;
 
         // Properti untuk menampung sort by
         [ObservableProperty]
@@ -71,15 +88,34 @@ namespace zennplay_launcher.ViewModels
         public bool IsGridMode => SelectedViewMode?.Id == "grid";
         public bool IsListMode => SelectedViewMode?.Id == "list";
         public bool IsPanelMode => SelectedViewMode?.Id == "panel";
+        public bool IsCoverAvailable =>
+            SelectedApp?.CoverPath != null && File.Exists(SelectedApp.CoverPath);
 
         public Guid SectionId => CurrentSection.Id;
         public string SectionName => CurrentSection.Name;
 
         public SectionViewModel() 
         {
-            SelectedViewMode = AppViewModes.First();
-            SelectedSortBy = SortByCriterias.FirstOrDefault();
+            string defaultModeId = App.ActiveConfig.General.DefaultViewMode switch
+            {
+                SectionViewModes.ListView => "list",
+                SectionViewModes.PanelView => "panel",
+                _ => "grid"
+            };
+            SelectedViewMode = AppViewModes.FirstOrDefault(m => m.Id == defaultModeId) ?? AppViewModes.First();
+
+            AppSortBy defaultSort = App.ActiveConfig.General.DefaultSortOption?.ToLowerInvariant() switch
+            {
+                "release_date" => AppSortBy.ReleaseDate,
+                "user_rating" => AppSortBy.UserRating,
+                "created_at" => AppSortBy.CreatedAt,
+                "last_launched" => AppSortBy.LastLaunched,
+                _ => AppSortBy.Title
+            };
+            SelectedSortBy = SortByCriterias.FirstOrDefault(c => c.CriteriaId.Equals(defaultSort)) ?? SortByCriterias.FirstOrDefault();
+
             SelectedSortDirection = SortDirections.FirstOrDefault();
+            DisplayedApps.CollectionChanged += OnDisplayedAppsCollectionChanged;
             InitializeSectionsSubscription();
         }
 
@@ -93,10 +129,16 @@ namespace zennplay_launcher.ViewModels
         private void InitializeSectionsSubscription()
         {
             _ = LoadAllSectionsAsync();
+            WeakReferenceMessenger.Default.RegisterAll(this);
             WeakReferenceMessenger.Default.Register<SectionsUpdatedMessage>(this, async (_, _) =>
             {
                 await LoadAllSectionsAsync();
             });
+        }
+
+        private void OnDisplayedAppsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            OnPropertyChanged(nameof(IsNoAppInfoVisible));
         }
 
         public async Task LoadAllSectionsAsync()
@@ -171,6 +213,7 @@ namespace zennplay_launcher.ViewModels
             {
                 SelectedAppActions.Clear();
                 OnPropertyChanged(nameof(HasActions));
+                OnPropertyChanged(nameof(IsCoverAvailable));
                 return;
             }
 
@@ -258,6 +301,12 @@ namespace zennplay_launcher.ViewModels
             IsViewingDetail = false;
         }
 
+        private void RefreshIfMine(Guid appId)
+        {
+            if (!DisplayedApps.Any(a => a.Id == appId)) return;
+            Avalonia.Threading.Dispatcher.UIThread.Post(async () => await LoadAppsAsync());
+        }
+
         [RelayCommand]
         private async Task LaunchAppAsync(AppModel? app)
         {
@@ -289,30 +338,7 @@ namespace zennplay_launcher.ViewModels
 
         private async Task LaunchActionInternalAsync(AppActionModel action, AppModel? app)
         {
-            try
-            {
-                string workingDir = Path.GetDirectoryName(action.Target) ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(workingDir) && app != null && !string.IsNullOrWhiteSpace(app.AppDir))
-                {
-                    workingDir = app.AppDir;
-                }
-
-                string arguments = action.LaunchOptions ?? string.Empty;
-
-                Debug.WriteLine($"Launching action '{action.DisplayName}' -> Target: '{action.Target}', Args: '{arguments}'");
-                await App.PlatformService.LaunchAppAsync(action.Target, workingDir, arguments);
-
-                if (app != null)
-                {
-                    Guid sessionId = await _launchSessionRepo.StartSessionAsync(app.Id);
-                    await _launchSessionRepo.EndSessionAsync(sessionId, app.Id);
-                    await LoadAppsAsync();
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Failed to launch action '{action.DisplayName}': {ex.Message}");
-            }
+            await _launchService.LaunchActionAsync(action, app);
         }
 
         [RelayCommand]
@@ -347,6 +373,16 @@ namespace zennplay_launcher.ViewModels
         {
             if (app == null) return;
 
+            bool confirmed = await _dialogService.ShowConfirmAsync(
+                title: "Remove App/Game",
+                message: $"Are you sure you want to remove \"{app.Title}\" from your library?",
+                action: "Delete",
+                showCancel: true,
+                cancel: "Cancel"
+            );
+
+            if (!confirmed) return;
+
             await _appRepo.SoftDeleteAppAsync(app.Id);
             await LoadAppsAsync();
         }
@@ -355,6 +391,16 @@ namespace zennplay_launcher.ViewModels
         private async Task HardDeleteAppAsync(AppModel? app)
         {
             if (app == null) return;
+
+            bool confirmed = await _dialogService.ShowConfirmAsync(
+                title: "Remove from Library",
+                message: $"Are you sure you want to remove \"{app.Title}\" from your library?",
+                action: "Delete",
+                showCancel: true,
+                cancel: "Cancel"
+            );
+
+            if (!confirmed) return;
 
             await _appRepo.HardDeleteAppAsync(app.Id);
             await LoadAppsAsync();

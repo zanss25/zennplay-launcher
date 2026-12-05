@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:zennplay_launcher.ViewModels"
              xmlns:models="using:zennplay_launcher.Models"
+             xmlns:controls="using:zennplay_launcher.Views.Controls"
              mc:Ignorable="d"
              x:Class="zennplay_launcher.Views.SidebarView"
              x:DataType="vm:MainViewModel">
@@ -24,7 +25,7 @@
                            FontSize="22"
                            FontWeight="Bold"
                            VerticalAlignment="Center"
-                           Margin="6,0,0,0"
+                           Margin="10,0,0,0"
                            IsVisible="{Binding IsSidebarOpen}"/>
 
                 <!-- Tombol hamburger toggle -->
@@ -39,7 +40,31 @@
 
             <!-- ═══ ITEM LIST ═══ -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="12" Margin="10">
+
+                    <!-- Header Sections + Tombol Tambah (+) -->
+                    <Grid ColumnDefinitions="*, Auto" Margin="6,0,2,0" IsVisible="{Binding IsSidebarOpen}">
+                        <TextBlock Grid.Column="0"
+                                   Text="Sections"
+                                   FontFamily="{DynamicResource FontCommon}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextWindowBrush}"
+                                   VerticalAlignment="Center"/>
+                        <Button Grid.Column="1"
+                                Content="+"
+                                Classes="ControlButton"
+                                MinWidth="24"
+                                MinHeight="24"
+                                Width="24"
+                                Height="24"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                ToolTip.Tip="Add Section"
+                                Command="{Binding AddSectionCommand}"/>
+                    </Grid>
 
                     <!-- Sections -->
                     <ListBox x:Name="SidebarSections"
@@ -50,17 +75,27 @@
                              BorderBrush="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="models:SectionModel">
-                                <Grid ColumnDefinitions="Auto, *" Height="28">
+                                <Grid ColumnDefinitions="Auto, *" Height="24" Background="Transparent">
 
-                                    <!-- Placeholder ikon: lingkaran -->
-                                    <Ellipse Grid.Column="0"
-                                             Width="20" Height="20"
-                                             Fill="#33937BD1"
-                                             Stroke="#66937BD1"
-                                             StrokeThickness="1"
-                                             VerticalAlignment="Center"
-                                             HorizontalAlignment="Center"
-                                             Margin="2,0,0,0"/>
+                                    <Grid.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Edit Section"
+                                                      Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).EditSectionCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                            <MenuItem Header="Delete Section"
+                                                      Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).DeleteSectionCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </ContextMenu>
+                                    </Grid.ContextMenu>
+
+                                    <!-- Ikon Section -->
+                                    <controls:FaIcon Grid.Column="0"
+                                                     IconKey="{Binding Icon}"
+                                                     IconSize="15"
+                                                     Width="20"
+                                                     VerticalAlignment="Center"
+                                                     HorizontalAlignment="Center"
+                                                     Margin="2,0,0,0"/>
 
                                     <!-- Nama — disembunyikan saat collapsed -->
                                     <TextBlock Grid.Column="1"
@@ -84,17 +119,16 @@
                              BorderBrush="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="models:SidebarTabModel">
-                                <Grid ColumnDefinitions="Auto, *" Height="28">
+                                <Grid ColumnDefinitions="Auto, *" Height="24">
 
-                                    <!-- Placeholder ikon: lingkaran -->
-                                    <Ellipse Grid.Column="0"
-                                             Width="20" Height="20"
-                                             Fill="#33937BD1"
-                                             Stroke="#66937BD1"
-                                             StrokeThickness="1"
-                                             VerticalAlignment="Center"
-                                             HorizontalAlignment="Center"
-                                             Margin="2,0,0,0"/>
+                                    <!-- Ikon Static Tab -->
+                                    <controls:FaIcon Grid.Column="0"
+                                                     IconKey="{Binding Icon}"
+                                                     IconSize="15"
+                                                     Width="20"
+                                                     VerticalAlignment="Center"
+                                                     HorizontalAlignment="Center"
+                                                     Margin="2,0,0,0"/>
 
                                     <!-- Nama — disembunyikan saat collapsed -->
                                     <TextBlock Grid.Column="1"
@@ -111,31 +145,26 @@
             </ScrollViewer>
 
             <!-- ═══ FOOTER: Tombol Settings ═══ -->
-            <Grid Grid.Row="2" ColumnDefinitions="Auto, *" Margin="4,8,4,8">
-
-                <!-- Placeholder ikon settings -->
-                <Ellipse Grid.Column="0"
-                         Width="20" Height="20"
-                         Fill="#33937BD1"
-                         Stroke="#66937BD1"
-                         StrokeThickness="1"
-                         VerticalAlignment="Center"
-                         HorizontalAlignment="Center"
-                         Margin="6,0,0,0"/>
-
-                <!-- Label settings — sembunyikan saat collapsed -->
-                <Button x:Name="SettingsBtn"
-                        Grid.Column="1"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left"
-                        FontSize="13"
-                        Content="Settings"
-                        Padding="10,8"
-                        Margin="4,0,0,0"
-                        IsVisible="{Binding IsSidebarOpen}"
-                        Click="SettingsBtn_Click"/>
-
-            </Grid>
+            <Button x:Name="SettingsBtn"
+                    Grid.Row="2"
+                    Classes="SidebarItemButton"
+                    Margin="12,4,12,12"
+                    Command="{Binding OpenSettingsCommand}">
+                <Grid ColumnDefinitions="Auto, *" Height="24">
+                    <controls:FaIcon Grid.Column="0"
+                                     IconKey="gear"
+                                     IconSize="15"
+                                     Width="20"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Center"
+                                     Margin="2,0,0,0"/>
+                    <TextBlock Grid.Column="1"
+                               Text="Settings"
+                               VerticalAlignment="Center"
+                               Margin="10,0,0,0"
+                               IsVisible="{Binding IsSidebarOpen}"/>
+                </Grid>
+            </Button>
 
         </Grid>
     </Border>

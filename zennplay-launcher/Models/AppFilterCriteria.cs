@@ -35,7 +35,10 @@ namespace zennplay_launcher.Models
         ReleaseDate,
         UserRating,
         CreatedAt,
-        LastLaunched
+        LastLaunched,
+        LaunchTimes,
+        CompletionStatus,
+        AppDir
     }
 
     public enum SortDirection

@@ -47,22 +47,38 @@
                         </Button.ContextMenu>
 
                         <Grid>
-                            <!-- Fallback Background jika Cover kosong -->
+                            <!-- Fallback jika Cover kosong -->
                             <Border Background="{DynamicResource CoverGridBrush}">
-                                <TextBlock Text="{Binding Title}" 
-                                           HorizontalAlignment="Center" 
-                                           VerticalAlignment="Center"
-                                           TextAlignment="Center"
-                                           Margin="12"
-                                           FontFamily="{DynamicResource FontCommon}" 
-                                           FontSize="13" 
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource TextCommonBrush}"
-                                           TextWrapping="Wrap"/>
+                                <StackPanel HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"
+                                            Orientation="Vertical" 
+                                            Spacing="5">
+                                    <!-- 1. Game Icon (32x32) -->
+                                    <Border Grid.Column="0"
+                                            Width="64" Height="64"
+                                            CornerRadius="0"
+                                            ClipToBounds="True"
+                                            VerticalAlignment="Center">
+                                        <Image Source="{Binding IconPath,
+                                                        Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                                        ConverterParameter=180}" 
+                                               Stretch="UniformToFill"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Title}" 
+                                               TextAlignment="Center"
+                                               Margin="12"
+                                               FontFamily="{DynamicResource FontCommon}" 
+                                               FontSize="13" 
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextCommonBrush}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
                             </Border>
 
                             <!-- Cover Image (2:3) -->
-                            <Image Source="{Binding CoverPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}" 
+                            <Image Source="{Binding CoverPath,
+                                            Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                            ConverterParameter=550}" 
                                    Stretch="UniformToFill"
                                    HorizontalAlignment="Stretch" 
                                    VerticalAlignment="Stretch"/>

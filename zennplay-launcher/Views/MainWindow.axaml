@@ -6,8 +6,8 @@
         xmlns:models="using:zennplay_launcher.Models"
         xmlns:views="using:zennplay_launcher.Views"
         mc:Ignorable="d"
-        MinWidth="500" MinHeight="370"
-        Width="1100" Height="670"
+        MinWidth="1110" MinHeight="570"
+        Width="1110" Height="670"
         d:DesignWidth="1100" d:DesignHeight="670"
         x:Class="zennplay_launcher.Views.MainWindow"
         x:DataType="vm:MainViewModel"
@@ -56,7 +56,7 @@
             <!-- Contents --> 
             <SplitView IsPaneOpen="{Binding IsSidebarOpen}"
                        DisplayMode="CompactInline"
-                       CompactPaneLength="52"
+                       CompactPaneLength="71"
                        OpenPaneLength="220"
                        PaneBackground="Transparent"
                        Grid.RowSpan="2">

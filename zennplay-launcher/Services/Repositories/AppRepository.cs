@@ -352,6 +352,9 @@ namespace zennplay_launcher.Services.Repositories
                 AppSortBy.UserRating => "a.user_rating",
                 AppSortBy.CreatedAt => "a.created_at",
                 AppSortBy.LastLaunched => "a.last_launched",
+                AppSortBy.LaunchTimes => "a.launch_times",
+                AppSortBy.CompletionStatus => "a.completion_status COLLATE NOCASE",
+                AppSortBy.AppDir => "a.app_dir COLLATE NOCASE",
                 _ => "COALESCE(NULLIF(a.sorting_title, ''), a.title) COLLATE NOCASE"
             };
 

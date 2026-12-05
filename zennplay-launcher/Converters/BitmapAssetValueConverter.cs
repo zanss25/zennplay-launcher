@@ -14,26 +14,30 @@ namespace zennplay_launcher.Converters
     {
         public static readonly BitmapAssetValueConverter Instance = new();
 
+        // parameter = lebar decode dalam piksel (opsional)
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is string rawPath && !string.IsNullOrWhiteSpace(rawPath) && File.Exists(rawPath))
-            {
-                try
-                {
-                    return new Bitmap(rawPath);
-                }
-                catch
-                {
-                    return null;
-                }
-            }
+            if (value is not string path || string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                return null;
 
-            return null;
+            int decodeWidth = 0;
+            if (parameter != null)
+                int.TryParse(parameter.ToString(), out decodeWidth);
+
+            try
+            {
+                using var stream = File.OpenRead(path);
+                return decodeWidth > 0
+                    ? Bitmap.DecodeToWidth(stream, decodeWidth)
+                    : new Bitmap(stream);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            throw new NotSupportedException();
-        }
+            => throw new NotSupportedException();
     }
 }

@@ -1,7 +1,9 @@
 ﻿using Avalonia.Platform.Storage;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using zennplay_launcher.Models;
+using zennplay_launcher.Services.Platforms;
 
 namespace zennplay_launcher.Services;
 
@@ -23,5 +25,6 @@ public interface IAppPlatformService
     List<ScannedAppModel> ScanInstalledApps();
 
     // Logika menjalankan game / program di OS bersangkutan
-    Task LaunchAppAsync(string targetPath, string workingDir, string arguments);
+    Task<int?> LaunchAppAsync(string targetPath, string workingDir, string arguments, Guid appId);
+    IAppProcessTracker CreateTracker(Guid appId, int rootPid);
 }

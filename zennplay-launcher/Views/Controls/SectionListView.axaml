@@ -32,11 +32,13 @@
                             <!-- 1. Game Icon (32x32) -->
                             <Border Grid.Column="0"
                                     Width="32" Height="32"
-                                    CornerRadius="4"
+                                    CornerRadius="0"
                                     ClipToBounds="True"
                                     Margin="0,0,14,0"
                                     VerticalAlignment="Center">
-                                <Image Source="{Binding IconPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}" 
+                                <Image Source="{Binding IconPath,
+                                                Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                                ConverterParameter=100}" 
                                        Stretch="UniformToFill"/>
                             </Border>
 

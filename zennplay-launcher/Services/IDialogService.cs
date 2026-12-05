@@ -11,6 +11,9 @@ namespace zennplay_launcher.Services
     {
         Task<Guid?> ShowNewAppSelectionAsync(Guid? targetSectionId = null);
         Task<bool> ShowAppPropertiesAsync(Guid appId, bool isNew = false, Guid? initialSectionId = null);
+        Task<bool> ShowSectionPropertiesAsync(SectionModel? section = null);
+        Task<string?> ShowIconPickerAsync(string? currentIconKey = null);
+        Task ShowSettingsAsync();
         Task<bool> ShowAppActionPropertiesAsync(AppActionModel action);
         Task<bool> ShowAppLinkPropertiesAsync(AppLinkModel link);
         Task<bool> ShowConfirmAsync(string title, string message, string action = "Ok", bool showCancel = true, 

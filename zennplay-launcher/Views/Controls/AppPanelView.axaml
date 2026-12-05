@@ -11,9 +11,9 @@
              x:Name="RootPanel"
              x:DataType="viewmodels:SectionViewModel">
 
-    <Grid>
+    <Grid RowDefinitions="*,Auto">
         <!-- ═══ PLACEHOLDER SAAT BELUM ADA APP DIPILIH ═══ -->
-        <Grid IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNull}}">
+        <Grid Grid.Row="0" IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNull}}" IsHitTestVisible="False">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
                 <TextBlock Text="Select a game to view details"
                            FontFamily="{DynamicResource FontCommon}"
@@ -24,8 +24,8 @@
         </Grid>
 
         <!-- ═══ DETAIL CONTENT SAAT SELECTED APP ADA ═══ -->
-        <Grid IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNotNull}}"
-              RowDefinitions="Auto, *, Auto">
+        <Grid Grid.Row="0" IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNotNull}}"
+              RowDefinitions="Auto, *" IsHitTestVisible="False">
 
             <!-- ── HERO AREA (Cover / Background / Title) ── -->
             <Grid Grid.Row="0" Height="260">
@@ -40,47 +40,60 @@
                 <!-- Gradient Overlay dari transparan ke gelap di bawah -->
                 <Border Background="{DynamicResource HeroOverlayBrush}"/>
 
-                <!-- Tombol Back di kiri atas (terlihat jika ShowBackButton=True) -->
-                <Button HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Margin="24,20,0,0"
-                        Classes="ButtonSecondary"
-                        Padding="14,7"
-                        MinWidth="0"
-                        FontSize="12"
-                        FontWeight="Medium"
-                        Content="← Back"
-                        Command="{Binding BackToListCommand}"
-                        IsVisible="{Binding ShowBackButton, RelativeSource={RelativeSource AncestorType=controls:AppPanelView}}"/>
-
                 <!-- Info di atas hero (pojok kiri bawah) -->
                 <StackPanel VerticalAlignment="Bottom"
                             HorizontalAlignment="Left"
                             Orientation="Horizontal"
-                            Margin="24,0,24,20"
-                            Spacing="16">
+                            Margin="24,0,24,20">
 
-                    <!-- Cover game (Rasio 2:3) -->
-                    <Border Width="72" Height="108"
-                            CornerRadius="0"
-                            ClipToBounds="True"
-                            BorderBrush="{DynamicResource IconAndAvatarBorderBrush}"
-                            BorderThickness="1">
-                        <Image Source="{Binding SelectedApp.CoverPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}"
-                               Stretch="UniformToFill"/>
-                    </Border>
+                    <StackPanel VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="16">
+                        <!-- Cover game (Rasio 2:3) -->
+                        <Viewbox Width="86"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding IsCoverAvailable}">
+                            <Border Width="200" Height="300"
+                                    CornerRadius="0"
+                                    ClipToBounds="True"
+                                    BorderBrush="{DynamicResource IconAndAvatarBorderBrush}"
+                                    BorderThickness="1">
+                                <Image Source="{Binding SelectedApp.CoverPath,
+                                                Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                                ConverterParameter=250}"
+                                       Stretch="UniformToFill"/>
+                            </Border>
+                        </Viewbox>
 
-                    <!-- Title + status -->
-                    <StackPanel VerticalAlignment="Bottom" Spacing="4">
-                        <TextBlock Text="{Binding SelectedApp.Title}"
-                                   FontFamily="{DynamicResource FontCommon}"
-                                   FontSize="26"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource TextCommonBrush}"/>
-                        <TextBlock Text="{Binding SelectedApp.CompletionStatus}"
-                                   FontFamily="{DynamicResource FontCommon}"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource TextWindowBrush}"/>
+                        <!-- Icon -->
+                        <Viewbox Width="64"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding !IsCoverAvailable}">
+                            <Border Grid.Column="0"
+                                    Width="64" Height="64"
+                                    CornerRadius="0"
+                                    ClipToBounds="True">
+                                <Image Source="{Binding SelectedApp.IconPath,
+                                                Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                                ConverterParameter=180}"
+                                       Stretch="UniformToFill"/>
+                            </Border>
+                        </Viewbox>
+
+                        <!-- Title + status -->
+                        <StackPanel VerticalAlignment="Bottom" Spacing="4" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding SelectedApp.Title}"
+                                       FontFamily="{DynamicResource FontCommon}"
+                                       FontSize="26"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextCommonBrush}"/>
+                            <TextBlock Text="{Binding SelectedApp.CompletionStatus}"
+                                       FontFamily="{DynamicResource FontCommon}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextWindowBrush}"/>
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -139,7 +152,7 @@
 
                         <!-- Play Count -->
                         <StackPanel Spacing="2">
-                            <TextBlock Text="TIMES LAUNCHED"
+                            <TextBlock Text="LAUNCH TIMES"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="10" FontWeight="SemiBold"
                                        LetterSpacing="2"
@@ -179,109 +192,123 @@
                     </StackPanel>
                 </Grid>
             </ScrollViewer>
+        </Grid>
 
-            <!-- ── ACTION BAR (Bawah) ── -->
-            <Border Grid.Row="2"
-                    BorderBrush="{DynamicResource BorderCommonBrush}"
-                    BorderThickness="0,1,0,0"
-                    Padding="24,12">
-                <Grid ColumnDefinitions="*, Auto">
+        <!-- ── ACTION BAR (Bawah) ── -->
+        <Border Grid.Row="1"
+                BorderBrush="{DynamicResource BorderCommonBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="24,12"
+                IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="*, Auto">
 
-                    <!-- Kiri: info ringkas status -->
-                    <StackPanel Grid.Column="0"
-                                Orientation="Horizontal"
-                                Spacing="20"
-                                VerticalAlignment="Center">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="STATUS"
-                                       FontFamily="{DynamicResource FontCommon}"
-                                       FontSize="10" FontWeight="SemiBold"
-                                       LetterSpacing="2"
-                                       Foreground="{DynamicResource TextWindowBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.CompletionStatus}"
-                                       FontFamily="{DynamicResource FontCommon}"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource TextCommonBrush}"/>
-                        </StackPanel>
+                <!-- Kiri: info ringkas status -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="20"
+                            VerticalAlignment="Center">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="STATUS"
+                                    FontFamily="{DynamicResource FontCommon}"
+                                    FontSize="10" FontWeight="SemiBold"
+                                    LetterSpacing="2"
+                                    Foreground="{DynamicResource TextWindowBrush}"/>
+                        <TextBlock Text="{Binding SelectedApp.CompletionStatus}"
+                                    FontFamily="{DynamicResource FontCommon}"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextCommonBrush}"/>
                     </StackPanel>
+                </StackPanel>
 
-                    <!-- Kanan: Tombol Aksi -->
-                    <StackPanel Grid.Column="1"
-                                Orientation="Horizontal"
-                                Spacing="8"
-                                VerticalAlignment="Center">
+                <!-- Kanan: Tombol Aksi -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
 
-                        <!-- Tombol Properties -->
-                        <Button Content="Properties"
-                                Classes="ButtonSecondary"
-                                Padding="14,8"
+                    <!-- Tombol Properties -->
+                    <Button Content="Properties"
+                            Classes="ButtonSecondary"
+                            Padding="14,8"
+                            MinWidth="0"
+                            Command="{Binding EditAppCommand}"
+                            CommandParameter="{Binding SelectedApp}"/>
+
+                    <!-- Tombol LAUNCH + Action Picker (Split Button) -->
+                    <StackPanel Orientation="Horizontal" Spacing="1">
+                        <Button Content="LAUNCH"
+                                Classes="ButtonPrimary"
+                                Padding="20,8"
                                 MinWidth="0"
-                                Command="{Binding EditAppCommand}"
+                                CornerRadius="4,0,0,4"
+                                Command="{Binding LaunchAppCommand}"
                                 CommandParameter="{Binding SelectedApp}"/>
 
-                        <!-- Tombol LAUNCH + Action Picker (Split Button) -->
-                        <StackPanel Orientation="Horizontal" Spacing="1">
-                            <Button Content="LAUNCH"
-                                    Classes="ButtonPrimary"
-                                    Padding="20,8"
-                                    MinWidth="0"
-                                    CornerRadius="4,0,0,4"
-                                    Command="{Binding LaunchAppCommand}"
-                                    CommandParameter="{Binding SelectedApp}"/>
-
-                            <Button x:Name="ActionsSplitBtn"
-                                    Classes="ButtonPrimary"
-                                    Padding="10,8"
-                                    MinWidth="0"
-                                    CornerRadius="0,4,4,0"
-                                    VerticalAlignment="Stretch"
-                                    IsVisible="{Binding HasActions}"
-                                    ToolTip.Tip="Launch other action">
-                                <Path Data="M 0,5 L 4,1 L 8,5"
-                                      Stroke="{DynamicResource TextCommonActiveBrighterBrush}"
-                                      StrokeThickness="1.6"
-                                      StrokeLineCap="Round"
-                                      StrokeJoin="Round"
-                                      Width="10"
-                                      Height="6"
-                                      Stretch="Uniform"
-                                      VerticalAlignment="Center"
-                                      HorizontalAlignment="Center"/>
-                                <Button.Flyout>
-                                    <Flyout Placement="TopEdgeAlignedRight">
-                                        <ItemsControl ItemsSource="{Binding SelectedAppActions}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate DataType="models:AppActionModel">
-                                                    <Button Classes="ButtonPopup"
-                                                            HorizontalAlignment="Stretch"
-                                                            Padding="12,8"
-                                                            Margin="0,1"
-                                                            Click="ActionItem_Click">
-                                                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                                            <Image Source="{Binding ActionIconPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}"
-                                                                   Width="16"
-                                                                   Height="16"
-                                                                   Stretch="UniformToFill"
-                                                                   VerticalAlignment="Center"
-                                                                   IsVisible="{Binding ActionIconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                                            <TextBlock Text="{Binding DisplayName}"
-                                                                       FontFamily="{DynamicResource FontCommon}"
-                                                                       FontSize="12"
-                                                                       VerticalAlignment="Center"/>
-                                                        </StackPanel>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
-                        </StackPanel>
+                        <Button x:Name="ActionsSplitBtn"
+                                Classes="ButtonPrimary"
+                                Padding="10,8"
+                                MinWidth="0"
+                                CornerRadius="0,4,4,0"
+                                VerticalAlignment="Stretch"
+                                IsVisible="{Binding HasActions}"
+                                ToolTip.Tip="Launch other action">
+                            <Path Data="M 0,5 L 4,1 L 8,5"
+                                    Stroke="{DynamicResource TextCommonActiveBrighterBrush}"
+                                    StrokeThickness="1.6"
+                                    StrokeLineCap="Round"
+                                    StrokeJoin="Round"
+                                    Width="10"
+                                    Height="6"
+                                    Stretch="Uniform"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"/>
+                            <Button.Flyout>
+                                <Flyout Placement="TopEdgeAlignedRight">
+                                    <ItemsControl ItemsSource="{Binding SelectedAppActions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="models:AppActionModel">
+                                                <Button Classes="ButtonPopup"
+                                                        HorizontalAlignment="Stretch"
+                                                        Padding="12,8"
+                                                        Margin="0,1"
+                                                        Click="ActionItem_Click">
+                                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                        <Image Source="{Binding ActionIconPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}"
+                                                                Width="16"
+                                                                Height="16"
+                                                                Stretch="UniformToFill"
+                                                                VerticalAlignment="Center"
+                                                                IsVisible="{Binding ActionIconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                                    FontFamily="{DynamicResource FontCommon}"
+                                                                    FontSize="12"
+                                                                    VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
                     </StackPanel>
-                </Grid>
-            </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
 
-        </Grid>
+        <!-- Tombol Back di kiri atas (terlihat jika ShowBackButton=True) -->
+        <Button Grid.Row="0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="24,20,0,0"
+                Classes="ButtonSecondary"
+                Padding="14,7"
+                MinWidth="0"
+                FontSize="12"
+                FontWeight="Medium"
+                Content="← Back"
+                Command="{Binding BackToListCommand}"
+                IsVisible="{Binding ShowBackButton, RelativeSource={RelativeSource AncestorType=controls:AppPanelView}}"/>
     </Grid>
 
 </UserControl>

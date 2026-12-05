@@ -16,7 +16,6 @@ using zennplay_launcher.Services;
 using zennplay_launcher.Services.Platforms;
 using zennplay_launcher.Services.Repositories;
 using zennplay_launcher.Views;
-using static Microsoft.IO.RecyclableMemoryStreamManager;
 using static System.Collections.Specialized.BitVector32;
 
 namespace zennplay_launcher.ViewModels.Controls

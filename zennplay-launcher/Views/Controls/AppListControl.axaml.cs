@@ -9,6 +9,7 @@ namespace zennplay_launcher.Views.Controls
         public AppListControl()
         {
             InitializeComponent();
+            NoAppInfo.BannerText.Text = "No apps or games found";
         }
     }
 }
