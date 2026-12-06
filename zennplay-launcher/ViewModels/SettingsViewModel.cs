@@ -89,7 +89,8 @@ namespace zennplay_launcher.ViewModels
         [ObservableProperty] private SettingsOptionItem<int>? _selectedStartingSection;
         [ObservableProperty] private SettingsOptionItem<string>? _selectedDefaultSort;
         [ObservableProperty] private SettingsOptionItem<SectionViewModes>? _selectedDefaultViewMode;
-        [ObservableProperty] private SettingsOptionItem<PostLaunchActions>? _selectedPostLaunchAction;
+        [ObservableProperty] private SettingsOptionItem<PostLaunchActions>? _selectedGamePostLaunchAction;
+        [ObservableProperty] private SettingsOptionItem<PostLaunchActions>? _selectedAppPostLaunchAction;
         [ObservableProperty] private SettingsOptionItem<Modifiers>? _selectedBypassModifier;
         [ObservableProperty] private bool _closeToTray;
         [ObservableProperty] private bool _startAtLogin;
@@ -100,11 +101,12 @@ namespace zennplay_launcher.ViewModels
         [ObservableProperty] private string _activeTheme = "ObsidianPurple";
         [ObservableProperty] private string _activeFontCommon = "Segoe UI";
         [ObservableProperty] private string _activeFontPrimary = "Segoe UI";
-        [ObservableProperty] private bool _enableWindowBlur;
+        [ObservableProperty] private bool _enableWindowEffects;
         [ObservableProperty] private int _blurIntensity;
         [ObservableProperty] private double _dimOpacity;
-        [ObservableProperty] private bool _coverRoundedCorners;
+        [ObservableProperty] private bool _imageRoundedCorners;
         [ObservableProperty] private int _coverCornerRadius;
+        [ObservableProperty] private int _iconCornerRadius;
 
         // ============================================================
         // DIRECTORIES SETTINGS
@@ -112,6 +114,7 @@ namespace zennplay_launcher.ViewModels
         [ObservableProperty] private string _defaultAppsDir = string.Empty;
         [ObservableProperty] private string _defaultCoversSourceDir = string.Empty;
         [ObservableProperty] private string _defaultIconsSourceDir = string.Empty;
+        [ObservableProperty] private string _defaultBackgroundsSourceDir = string.Empty;
 
         // ============================================================
         // BACKUP SETTINGS
@@ -162,7 +165,9 @@ namespace zennplay_launcher.ViewModels
                                   ?? SortOptions.First();
             SelectedDefaultViewMode = ViewModeOptions.FirstOrDefault(x => x.Value == cfg.General.DefaultViewMode)
                                       ?? ViewModeOptions.First();
-            SelectedPostLaunchAction = PostLaunchActionOptions.FirstOrDefault(x => x.Value == cfg.General.PostLaunchAction)
+            SelectedGamePostLaunchAction = PostLaunchActionOptions.FirstOrDefault(x => x.Value == cfg.General.GamePostLaunchAction)
+                                       ?? PostLaunchActionOptions.First();
+            SelectedAppPostLaunchAction = PostLaunchActionOptions.FirstOrDefault(x => x.Value == cfg.General.AppPostLaunchAction)
                                        ?? PostLaunchActionOptions.First();
             SelectedBypassModifier = ModifierOptions.FirstOrDefault(x => x.Value == cfg.General.BypassLaunchActionModifier)
                                      ?? ModifierOptions.First();
@@ -173,16 +178,18 @@ namespace zennplay_launcher.ViewModels
             ActiveTheme = string.IsNullOrWhiteSpace(cfg.Appearance.ActiveTheme) ? "ObsidianPurple" : cfg.Appearance.ActiveTheme;
             ActiveFontCommon = string.IsNullOrWhiteSpace(cfg.Appearance.ActiveFontCommon) ? "Segoe UI" : cfg.Appearance.ActiveFontCommon;
             ActiveFontPrimary = string.IsNullOrWhiteSpace(cfg.Appearance.ActiveFontPrimary) ? "Segoe UI" : cfg.Appearance.ActiveFontPrimary;
-            EnableWindowBlur = cfg.Appearance.EnableWindowBlur;
+            EnableWindowEffects = cfg.Appearance.EnableWindowEffects;
             BlurIntensity = cfg.Appearance.BlurIntensity;
             DimOpacity = cfg.Appearance.DimOpacity;
-            CoverRoundedCorners = cfg.Appearance.CoverRoundedCorners;
+            ImageRoundedCorners = cfg.Appearance.ImageRoundedCorners;
             CoverCornerRadius = cfg.Appearance.CoverCornerRadius;
+            IconCornerRadius = cfg.Appearance.IconCornerRadius;
 
             // Directories
             DefaultAppsDir = cfg.Directories.DefaultAppsDir ?? string.Empty;
             DefaultCoversSourceDir = cfg.Directories.DefaultCoversSourceDir ?? string.Empty;
             DefaultIconsSourceDir = cfg.Directories.DefaultIconsSourceDir ?? string.Empty;
+            DefaultBackgroundsSourceDir = cfg.Directories.DefaultBackgroundsSourceDir ?? string.Empty;
 
             // Backup
             EnableAutoBackup = cfg.Backup.EnableAutoBackup;
@@ -232,10 +239,17 @@ namespace zennplay_launcher.ViewModels
             AutoSave();
         }
 
-        partial void OnSelectedPostLaunchActionChanged(SettingsOptionItem<PostLaunchActions>? value)
+        partial void OnSelectedGamePostLaunchActionChanged(SettingsOptionItem<PostLaunchActions>? value)
         {
             if (_isInitializing || value == null) return;
-            App.ActiveConfig.General.PostLaunchAction = value.Value;
+            App.ActiveConfig.General.GamePostLaunchAction = value.Value;
+            AutoSave();
+        }
+
+        partial void OnSelectedAppPostLaunchActionChanged(SettingsOptionItem<PostLaunchActions>? value)
+        {
+            if (_isInitializing || value == null) return;
+            App.ActiveConfig.General.AppPostLaunchAction = value.Value;
             AutoSave();
         }
 
@@ -283,10 +297,10 @@ namespace zennplay_launcher.ViewModels
             AutoSave();
         }
 
-        partial void OnEnableWindowBlurChanged(bool value)
+        partial void OnEnableWindowEffectsChanged(bool value)
         {
             if (_isInitializing) return;
-            App.ActiveConfig.Appearance.EnableWindowBlur = value;
+            App.ActiveConfig.Appearance.EnableWindowEffects = value;
             AutoSave();
         }
 
@@ -304,10 +318,10 @@ namespace zennplay_launcher.ViewModels
             AutoSave();
         }
 
-        partial void OnCoverRoundedCornersChanged(bool value)
+        partial void OnImageRoundedCornersChanged(bool value)
         {
             if (_isInitializing) return;
-            App.ActiveConfig.Appearance.CoverRoundedCorners = value;
+            App.ActiveConfig.Appearance.ImageRoundedCorners = value;
             AutoSave();
         }
 
@@ -315,6 +329,13 @@ namespace zennplay_launcher.ViewModels
         {
             if (_isInitializing) return;
             App.ActiveConfig.Appearance.CoverCornerRadius = value;
+            AutoSave();
+        }
+
+        partial void OnIconCornerRadiusChanged(int value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Appearance.IconCornerRadius = value;
             AutoSave();
         }
 
@@ -337,6 +358,13 @@ namespace zennplay_launcher.ViewModels
         {
             if (_isInitializing) return;
             App.ActiveConfig.Directories.DefaultIconsSourceDir = value;
+            AutoSave();
+        }
+
+        partial void OnDefaultBackgroundsSourceDirChanged(string value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Directories.DefaultBackgroundsSourceDir = value;
             AutoSave();
         }
 
@@ -403,6 +431,13 @@ namespace zennplay_launcher.ViewModels
         {
             var path = await PickFolderAsync("Select Default Icons Source Directory");
             if (!string.IsNullOrWhiteSpace(path)) DefaultIconsSourceDir = path;
+        }
+
+        [RelayCommand]
+        private async Task BrowseDefaultBackgroundsDirAsync()
+        {
+            var path = await PickFolderAsync("Select Default Backgrounds Source Directory");
+            if (!string.IsNullOrWhiteSpace(path)) DefaultBackgroundsSourceDir = path;
         }
 
         [RelayCommand]

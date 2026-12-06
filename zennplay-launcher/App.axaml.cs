@@ -17,13 +17,14 @@ namespace zennplay_launcher;
 
 public partial class App : Application
 {
-    public static UserConfigModel ActiveConfig = ConfigServices.LoadConfig();
     public static IAppPlatformService PlatformService { get; private set; } = null!;
+    public static UserConfigModel ActiveConfig { get; private set; } = null!;
 
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
         IdentifyOSPlatform();
+        ActiveConfig = ConfigServices.LoadConfig();
     }
 
     private static void IdentifyOSPlatform()

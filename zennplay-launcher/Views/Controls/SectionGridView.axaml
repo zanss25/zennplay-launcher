@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="using:zennplay_launcher"
              xmlns:controls="using:zennplay_launcher.Views.Controls"
              xmlns:converters="using:zennplay_launcher.Converters"
              xmlns:models="using:zennplay_launcher.Models"
@@ -33,7 +34,8 @@
                             Padding="0" 
                             Width="149"
                             Height="223"
-                            CornerRadius="0"
+                            CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                Path=Appearance.EffectiveCoverCornerRadius}"
                             ClipToBounds="True"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
@@ -46,60 +48,68 @@
                             <controls:AppItemContextMenu/>
                         </Button.ContextMenu>
 
-                        <Grid>
-                            <!-- Fallback jika Cover kosong -->
-                            <Border Background="{DynamicResource CoverGridBrush}">
-                                <StackPanel HorizontalAlignment="Center" 
-                                            VerticalAlignment="Center"
-                                            Orientation="Vertical" 
-                                            Spacing="5">
-                                    <!-- 1. Game Icon (32x32) -->
-                                    <Border Grid.Column="0"
-                                            Width="64" Height="64"
-                                            CornerRadius="0"
-                                            ClipToBounds="True"
-                                            VerticalAlignment="Center">
-                                        <Image Source="{Binding IconPath,
-                                                        Converter={x:Static converters:BitmapAssetValueConverter.Instance},
-                                                        ConverterParameter=180}" 
-                                               Stretch="UniformToFill"/>
-                                    </Border>
-                                    <TextBlock Text="{Binding Title}" 
-                                               TextAlignment="Center"
-                                               Margin="12"
-                                               FontFamily="{DynamicResource FontCommon}" 
-                                               FontSize="13" 
+                        <Border CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                        Path=Appearance.EffectiveCoverCornerRadius}"
+                                    ClipToBounds="True">
+                            <Grid>
+                                <!-- Fallback jika Cover kosong -->
+                                <Border Background="{DynamicResource CoverGridBrush}">
+                                    <StackPanel HorizontalAlignment="Center" 
+                                                VerticalAlignment="Center"
+                                                Orientation="Vertical" 
+                                                Spacing="5">
+                                        <!-- 1. Game Icon (32x32) -->
+                                        <Border Grid.Column="0"
+                                                Width="64" Height="64"
+                                                CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                                    Path=Appearance.EffectiveIconCornerRadius}"
+                                                ClipToBounds="True"
+                                                VerticalAlignment="Center">
+                                            <Image Source="{Binding IconPath,
+                                                            Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                                            ConverterParameter=180}" 
+                                                   Stretch="UniformToFill"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Title}" 
+                                                   TextAlignment="Center"
+                                                   Margin="12"
+                                                   FontFamily="{DynamicResource FontCommon}" 
+                                                   FontSize="13" 
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextCommonBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Cover Image (2:3) -->
+                                <Border HorizontalAlignment="Stretch" 
+                                        VerticalAlignment="Stretch">
+                                    <Image Source="{Binding CoverPath,
+                                                    Converter={x:Static converters:BitmapAssetValueConverter.Instance},
+                                                    ConverterParameter=550}" 
+                                           Stretch="UniformToFill"/>
+                                </Border>
+
+                                <!-- Pin Badge -->
+                                <Border IsVisible="{Binding IsPinned}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Margin="8"
+                                        Background="{DynamicResource PinBadgeBackgroundSolidBrush}"
+                                        BorderBrush="{DynamicResource PinBadgeBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="5,2">
+                                    <TextBlock Text="PIN"
+                                               FontFamily="{DynamicResource FontCommon}"
+                                               FontSize="9"
                                                FontWeight="SemiBold"
-                                               Foreground="{DynamicResource TextCommonBrush}"
-                                               TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
+                                               Foreground="{DynamicResource PinBadgeForegroundBrush}"/>
+                                </Border>
 
-                            <!-- Cover Image (2:3) -->
-                            <Image Source="{Binding CoverPath,
-                                            Converter={x:Static converters:BitmapAssetValueConverter.Instance},
-                                            ConverterParameter=550}" 
-                                   Stretch="UniformToFill"
-                                   HorizontalAlignment="Stretch" 
-                                   VerticalAlignment="Stretch"/>
-
-                            <!-- Pin Badge -->
-                            <Border IsVisible="{Binding IsPinned}"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Top"
-                                    Margin="8"
-                                    Background="{DynamicResource PinBadgeBackgroundSolidBrush}"
-                                    BorderBrush="{DynamicResource PinBadgeBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="3"
-                                    Padding="5,2">
-                                <TextBlock Text="PIN"
-                                           FontFamily="{DynamicResource FontCommon}"
-                                           FontSize="9"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource PinBadgeForegroundBrush}"/>
-                            </Border>
-                        </Grid>
+                            </Grid>
+                        </Border>
+                        
 
                     </Button>
                 </DataTemplate>

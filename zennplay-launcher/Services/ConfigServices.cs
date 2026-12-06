@@ -77,7 +77,7 @@ namespace zennplay_launcher.Services
         {
             var defaultConfig = new UserConfigModel();
 
-            string defaultConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "default_config.json");
+            string defaultConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "default_settings.json");
 
             if (!File.Exists(defaultConfigPath))
             {

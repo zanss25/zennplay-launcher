@@ -20,7 +20,9 @@ namespace zennplay_launcher.Services
                                     string appDir = "",
                                     string primaryActionTarget = "",
                                     string? iconSourcePath = null,
-                                    Guid? sectionId = null)
+                                    Guid? sectionId = null,
+                                    bool isGame = true,
+                                    bool isExcluded = false)
         {
             Guid newAppId = Guid.NewGuid();
             string appAssetsDirectory = Path.Combine(DatabaseHelper.GetAssetsDataPath(), newAppId.ToString());
@@ -42,8 +44,8 @@ namespace zennplay_launcher.Services
                 Title = appTitle,
                 AppDir = appDir,
                 IconPath = savedAppIconPath,
-                IsGame = true,
-                IsExcluded = false,
+                IsGame = isGame,
+                IsExcluded = isExcluded,
                 IsPinned = false,
                 CompletionStatus = "not_played",
                 CreatedAt = DateTime.UtcNow.ToString("o")
@@ -65,18 +67,18 @@ namespace zennplay_launcher.Services
                     actionsDir
                 );
 
-                appActionList = new List<AppActionModel>
-        {
-            new AppActionModel
-            {
-                Id = Guid.NewGuid(),
-                AppId = newAppId,
-                Title = primaryActionTitle,
-                Target = primaryActionTarget,
-                ActionIconPath = savedActionIconPath,
-                ActionType = primaryActionType
-            }
-        };
+                appActionList =
+                [
+                    new() {
+                        Id = Guid.NewGuid(),
+                        AppId = newAppId,
+                        Title = primaryActionTitle,
+                        Target = primaryActionTarget,
+                        ActionIconPath = savedActionIconPath,
+                        ActionType = primaryActionType,
+                        IsGame = isGame
+                    }
+                ];
             }
 
             List<Guid>? sectionIds = (sectionId.HasValue && sectionId.Value != Guid.Empty)

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="using:zennplay_launcher"
              xmlns:controls="using:zennplay_launcher.Views.Controls"
              xmlns:converters="using:zennplay_launcher.Converters"
              xmlns:models="using:zennplay_launcher.Models"
@@ -38,7 +39,7 @@
 
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="models:AppModel">
-                        <Border Padding="10,8"
+                        <Border Padding="10,5"
                                 Background="Transparent"
                                 HorizontalAlignment="Stretch">
 
@@ -51,7 +52,8 @@
                                 <!-- Icon -->
                                 <Border Grid.Column="0"
                                         Width="32" Height="32"
-                                        CornerRadius="0"
+                                        CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                            Path=Appearance.EffectiveIconCornerRadius}"
                                         ClipToBounds="True"
                                         Margin="0,0,10,0"
                                         VerticalAlignment="Center">

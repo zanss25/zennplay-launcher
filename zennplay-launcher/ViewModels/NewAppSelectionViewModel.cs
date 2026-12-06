@@ -10,6 +10,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using zennplay_launcher.Models;
 using zennplay_launcher.Services;
+using zennplay_launcher.Services.Repositories;
 
 namespace zennplay_launcher.ViewModels
 {
@@ -20,6 +21,7 @@ namespace zennplay_launcher.ViewModels
         // ============================================================
         private readonly AppEditorService _appEditorService = new();
         private readonly List<ScannedAppModel> _allScannedApps = []; // Master data cache
+        private readonly SectionRepository _sectionRepo = new();
 
         public IStorageProvider? StorageProvider { get; set; }
         public Guid? TargetSectionId { get; set; }
@@ -69,6 +71,18 @@ namespace zennplay_launcher.ViewModels
         // ============================================================
         // DATA SCANNING
         // ============================================================
+
+        private async Task<(bool isGame, bool isExcluded)> GetSectionDefaultsAsync()
+        {
+            if (TargetSectionId is not { } id || id == Guid.Empty)
+                return (true, false);
+
+            var section = await _sectionRepo.GetSectionByIdAsync(id);
+            return section == null
+                ? (true, false)
+                : (section.IsGameByDefault, section.IsExcludedByDefault);
+        }
+
         private async Task LoadScannedAppsAsync()
         {
             _allScannedApps.Clear();
@@ -111,12 +125,16 @@ namespace zennplay_launcher.ViewModels
             var (title, resolvedTargetPath, workingDir) = platformService.ResolveAppMetadata(selectedPath);
             string rootGameDir = platformService.DetectRootAppDirectory(resolvedTargetPath, workingDir);
 
+            var (isGame, isExcluded) = await GetSectionDefaultsAsync();
+
             Guid newAppId = await _appEditorService.CreateAppAsync(
                 appTitle: title,
                 appDir: rootGameDir,
                 primaryActionTarget: resolvedTargetPath,
                 iconSourcePath: null,
-                sectionId: TargetSectionId
+                sectionId: TargetSectionId,
+                isGame: isGame,
+                isExcluded: isExcluded
             );
 
             RequestClose?.Invoke(newAppId);
@@ -129,6 +147,7 @@ namespace zennplay_launcher.ViewModels
             var selectedApps = _allScannedApps.Where(x => x.IsSelected).ToList();
             if (selectedApps.Count == 0) return;
 
+            var (isGame, isExcluded) = await GetSectionDefaultsAsync();
             if (selectedApps.Count == 1)
             {
                 var item = selectedApps[0];
@@ -137,7 +156,9 @@ namespace zennplay_launcher.ViewModels
                     appDir: item.AppDir,
                     primaryActionTarget: item.Target,
                     iconSourcePath: item.IconSourcePath,
-                    sectionId: TargetSectionId
+                    sectionId: TargetSectionId,
+                    isGame: isGame,
+                    isExcluded: isExcluded
                 );
 
                 RequestClose?.Invoke(newAppId);
@@ -151,7 +172,9 @@ namespace zennplay_launcher.ViewModels
                         appDir: item.AppDir,
                         primaryActionTarget: item.Target,
                         iconSourcePath: item.IconSourcePath,
-                        sectionId: TargetSectionId
+                        sectionId: TargetSectionId,
+                        isGame: isGame,
+                        isExcluded: isExcluded
                     );
                 }
 

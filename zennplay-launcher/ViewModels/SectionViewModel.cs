@@ -338,7 +338,8 @@ namespace zennplay_launcher.ViewModels
 
         private async Task LaunchActionInternalAsync(AppActionModel action, AppModel? app)
         {
-            await _launchService.LaunchActionAsync(action, app);
+            bool bypass = MainWindow.IsBypassModifierPressed();
+            await _launchService.LaunchActionAsync(action, app, bypass);
         }
 
         [RelayCommand]

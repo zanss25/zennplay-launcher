@@ -157,17 +157,32 @@
                                 </Grid>
                             </Border>
 
-                            <!-- Post-Launch Action -->
+                            <!-- Game Post-Launch Action -->
                             <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
                                 <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
                                     <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
-                                        <TextBlock Text="Post-Launch Action" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
-                                        <TextBlock Text="Set the launcher's window behavior once an app is running" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="Game Post-Launch Action" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Set the launcher's window behavior once a game is running" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <ComboBox Grid.Column="1" Width="210"
                                               ItemsSource="{Binding PostLaunchActionOptions}"
                                               DisplayMemberBinding="{Binding DisplayName}"
-                                              SelectedItem="{Binding SelectedPostLaunchAction}"
+                                              SelectedItem="{Binding SelectedGamePostLaunchAction}"
+                                              VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- App Post-Launch Action -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Non-game App Post-Launch Action" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Set the launcher's window behavior once a non-game app is running" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="210"
+                                              ItemsSource="{Binding PostLaunchActionOptions}"
+                                              DisplayMemberBinding="{Binding DisplayName}"
+                                              SelectedItem="{Binding SelectedAppPostLaunchAction}"
                                               VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
@@ -266,11 +281,11 @@
                             <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
                                 <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
                                     <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
-                                        <TextBlock Text="Enable Window Blur" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
-                                        <TextBlock Text="Apply background blur behind hero banners and overlays" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="Enable Window Effects" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Apply background effects behind hero banners and overlays" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
-                                                  IsChecked="{Binding EnableWindowBlur}"
+                                                  IsChecked="{Binding EnableWindowEffects}"
                                                   VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
@@ -307,11 +322,11 @@
                             <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
                                 <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
                                     <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
-                                        <TextBlock Text="Rounded Cover Corners" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
-                                        <TextBlock Text="Round the corners of game cover cards in Grid View" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="Rounded Image Corners" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Round the corners of game covers and icons" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
-                                                  IsChecked="{Binding CoverRoundedCorners}"
+                                                  IsChecked="{Binding ImageRoundedCorners}"
                                                   VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
@@ -326,6 +341,20 @@
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                         <Slider Width="160" Minimum="0" Maximum="24" Value="{Binding CoverCornerRadius}"/>
                                         <TextBlock Text="{Binding CoverCornerRadius}" Width="32" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Icon Corner Radius -->
+                            <Border Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Icon Corner Radius" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Corner radius in pixels when rounded icons are enabled" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Slider Width="160" Minimum="0" Maximum="24" Value="{Binding IconCornerRadius}"/>
+                                        <TextBlock Text="{Binding IconCornerRadius}" Width="32" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -369,6 +398,18 @@
                                     <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
                                         <TextBox Grid.Column="0" Text="{Binding DefaultIconsSourceDir}" PlaceholderText="Not set..."/>
                                         <Button Grid.Column="1" Content="Browse..." Classes="ButtonSecondary" MinWidth="90" Command="{Binding BrowseDefaultIconsDirCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Default Hero Source Directory -->
+                            <Border Padding="0,14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Default Hero Source Directory" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    <TextBlock Text="Initial folder opened when picking hero artwork" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                        <TextBox Grid.Column="0" Text="{Binding DefaultBackgroundsSourceDir}" PlaceholderText="Not set..."/>
+                                        <Button Grid.Column="1" Content="Browse..." Classes="ButtonSecondary" MinWidth="90" Command="{Binding BrowseDefaultBackgroundsDirCommand}"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>

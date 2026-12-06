@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="using:zennplay_launcher"
              xmlns:controls="using:zennplay_launcher.Views.Controls"
              xmlns:converters="using:zennplay_launcher.Converters"
              xmlns:models="using:zennplay_launcher.Models"
@@ -55,7 +56,8 @@
                                  VerticalAlignment="Center"
                                  IsVisible="{Binding IsCoverAvailable}">
                             <Border Width="200" Height="300"
-                                    CornerRadius="0"
+                                    CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                        Path=Appearance.EffectiveCoverCornerRadius}"
                                     ClipToBounds="True"
                                     BorderBrush="{DynamicResource IconAndAvatarBorderBrush}"
                                     BorderThickness="1">
@@ -73,7 +75,8 @@
                                  IsVisible="{Binding !IsCoverAvailable}">
                             <Border Grid.Column="0"
                                     Width="64" Height="64"
-                                    CornerRadius="0"
+                                    CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                        Path=Appearance.EffectiveIconCornerRadius}"
                                     ClipToBounds="True">
                                 <Image Source="{Binding SelectedApp.IconPath,
                                                 Converter={x:Static converters:BitmapAssetValueConverter.Instance},

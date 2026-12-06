@@ -1,4 +1,6 @@
-﻿using System.Text.Json.Serialization;
+﻿using Avalonia;
+using CommunityToolkit.Mvvm.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace zennplay_launcher.Models
 {
@@ -44,27 +46,47 @@ namespace zennplay_launcher.Models
         public int DefaultStartingSectionId { get; set; } = 0;
         public bool CloseToTray { get; set; } = true;
         public bool StartAtLogin { get; set; } = true;
-        public PostLaunchActions PostLaunchAction { get; set; } = PostLaunchActions.MinimizeLauncher;
+        public PostLaunchActions GamePostLaunchAction { get; set; } = PostLaunchActions.MinimizeLauncher;
+        public PostLaunchActions AppPostLaunchAction { get; set; } = PostLaunchActions.MinimizeLauncher;
         public Modifiers BypassLaunchActionModifier { get; set; } = Modifiers.Shift;
         public string DefaultSortOption { get; set; } = "title";
         public SectionViewModes DefaultViewMode { get; set; } = SectionViewModes.GridView;
     }
-    public partial class AppearanceSettings
+    public partial class AppearanceSettings : ObservableObject
     {
-        public string ActiveTheme { get; set; } = "ObsidianPurple";
-        public string ActiveFontCommon { get; set; } = "Segoe UI";
-        public string ActiveFontPrimary { get; set; } = "Segoe UI";
-        public bool EnableWindowBlur { get; set; } = true;
-        public int BlurIntensity { get; set; } = 20;
-        public double DimOpacity { get; set; } = 30;
-        public bool CoverRoundedCorners { get; set; } = false;
-        public int CoverCornerRadius { get; set; } = 8; 
+        [ObservableProperty] private string _activeTheme = "ObsidianPurple";
+        [ObservableProperty] private string _activeFontCommon = "Segoe UI";
+        [ObservableProperty] private string _activeFontPrimary = "Segoe UI";
+        [ObservableProperty] private bool _enableWindowEffects = true;
+        [ObservableProperty] private int _blurIntensity = 20;
+        [ObservableProperty] private double _dimOpacity = 30;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(EffectiveCoverCornerRadius))]
+        [NotifyPropertyChangedFor(nameof(EffectiveIconCornerRadius))]
+        private bool _imageRoundedCorners = false;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(EffectiveCoverCornerRadius))]
+        private int _coverCornerRadius = 8;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(EffectiveIconCornerRadius))]
+        private int _iconCornerRadius = 4;
+
+        // Properti turunan: tidak disimpan ke JSON, tapi memberi notifikasi otomatis
+        [JsonIgnore]
+        public CornerRadius EffectiveCoverCornerRadius => new(ImageRoundedCorners ? CoverCornerRadius : 0);
+
+        [JsonIgnore]
+        public CornerRadius EffectiveIconCornerRadius => new(ImageRoundedCorners ? IconCornerRadius : 0);
     }
     public partial class DirectoriesSettings
     {
         public string DefaultAppsDir { get; set; } = string.Empty;
         public string DefaultCoversSourceDir { get; set; } = string.Empty;
         public string DefaultIconsSourceDir { get; set; } = string.Empty;
+        public string DefaultBackgroundsSourceDir { get; set; } = string.Empty;
     }
     public partial class BackupSettings
     {

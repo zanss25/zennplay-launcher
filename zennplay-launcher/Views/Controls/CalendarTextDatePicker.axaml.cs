@@ -115,7 +115,6 @@ public class CalendarTextDatePicker : TemplatedControl
         if (_calendar?.SelectedDate != null)
         {
             SelectedDate = _calendar.SelectedDate;
-            IsDropDownOpen = false; // Otomatis tutup popup setelah tanggal dipilih
         }
     }
 

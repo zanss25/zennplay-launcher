@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace zennplay_launcher.Services.Messages
 {
-    public class SectionsUpdatedMessage
+    public record SectionsUpdatedMessage
     {
     }
 }

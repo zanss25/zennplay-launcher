@@ -23,7 +23,7 @@ namespace zennplay_launcher.Services
 
         public static bool IsRunning(Guid appId) => _running.ContainsKey(appId);
 
-        public async Task<bool> LaunchPrimaryActionAsync(AppModel app)
+        public async Task<bool> LaunchPrimaryActionAsync(AppModel app, bool bypassPostLaunch = false)
         {
             var actions = await _appRepo.GetAppActionsAsync(app.Id);
             var primaryAction = actions.FirstOrDefault();
@@ -34,11 +34,13 @@ namespace zennplay_launcher.Services
                 return false;
             }
 
-            return await LaunchActionAsync(primaryAction, app);
+            return await LaunchActionAsync(primaryAction, app, bypassPostLaunch);
         }
 
-        public async Task<bool> LaunchActionAsync(AppActionModel action, AppModel? app)
+        public async Task<bool> LaunchActionAsync(AppActionModel action, AppModel? app, bool bypassPostLaunch = false)
         {
+            if (app == null) return false;
+
             if (string.IsNullOrWhiteSpace(action.Target))
                 return false;
 
@@ -70,6 +72,15 @@ namespace zennplay_launcher.Services
                     Guid sessionId = await _launchSessionRepo.StartSessionAsync(app.Id);
                     await _launchSessionRepo.EndSessionAsync(sessionId, app.Id);
                     WeakReferenceMessenger.Default.Send(new AppExitedMessage(app.Id, TimeSpan.Zero));
+                }
+
+                if (!bypassPostLaunch && app != null)
+                {
+                    var postLaunchAction = app.IsGame
+                        ? App.ActiveConfig.General.GamePostLaunchAction
+                        : App.ActiveConfig.General.AppPostLaunchAction;
+
+                    WeakReferenceMessenger.Default.Send(new PostLaunchActionMessage(postLaunchAction));
                 }
 
                 return true;

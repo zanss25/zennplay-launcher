@@ -14,7 +14,7 @@
     <Grid RowDefinitions="Auto, *">
 
         <!-- ═══════════════════════════════════════════════════
-             TOP BAR: Search, Sort, Filter Toggle, Add Game
+             TOP BAR: Search, Sort, Filter Toggle, Add New
              ═══════════════════════════════════════════════════ -->
         <Border Grid.Row="0"
                 Padding="24,42,24,14"
@@ -95,9 +95,9 @@
                     </StackPanel>
                 </Button>
 
-                <!-- + Add Game -->
+                <!-- + Add New -->
                 <Button Grid.Column="5"
-                        Content="+ Add Game"
+                        Content="+ Add New"
                         Classes="ButtonPrimary"
                         Height="34"
                         MinWidth="0"
