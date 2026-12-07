@@ -174,10 +174,12 @@ namespace zennplay_launcher.ViewModels
                         iconSourcePath: item.IconSourcePath,
                         sectionId: TargetSectionId,
                         isGame: isGame,
-                        isExcluded: isExcluded
+                        isExcluded: isExcluded,
+                        notify: false
                     );
                 }
 
+                AppLibraryService.Instance.NotifyChanged();
                 RequestClose?.Invoke(null);
             }
         }

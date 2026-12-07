@@ -30,8 +30,6 @@ namespace zennplay_launcher.ViewModels
         [ObservableProperty]
         private AppModel? _currentApp;
 
-        private readonly AppRepository? _appRepo = new();
-
         // Tabs list
         [ObservableProperty]
         private ObservableCollection<BasicTabModel> _propertiesTabs = [];
@@ -140,7 +138,7 @@ namespace zennplay_launcher.ViewModels
         {
             if (appId != Guid.Empty)
             {
-                AppModel? app = await _appRepo.GetAppByIdAsync(appId);
+                AppModel? app = await AppLibraryService.Instance.GetAppDraftAsync(appId);
 
                 if (app != null)
                 {
@@ -163,7 +161,7 @@ namespace zennplay_launcher.ViewModels
         [RelayCommand]
         private async Task Save()
         {
-            if (_appRepo == null || CurrentApp == null) return;
+            if (CurrentApp == null) return;
 
             // 1. Salin semua input form ke objek CurrentApp
             MetadataViewModel.ApplyToModel(CurrentApp);
@@ -175,8 +173,8 @@ namespace zennplay_launcher.ViewModels
                 FoldersViewModel.AppActions[i].SortOrder = i;
             }
 
-            // 2. Eksekusi UpdateApp ke database
-            bool isSuccess = await _appRepo.UpdateAppAsync(
+            // 2. Eksekusi UpdateApp via AppLibraryService
+            bool isSuccess = await AppLibraryService.Instance.UpdateAppAsync(
                 app: CurrentApp,
                 actions: [.. FoldersViewModel.AppActions],
                 links: [.. FoldersViewModel.AppLinks],
@@ -211,9 +209,9 @@ namespace zennplay_launcher.ViewModels
                 MediaViewModel.RollbackChanges(); 
             }
 
-            if (isNewApp && !IsSaved && _appRepo != null && AppId != Guid.Empty)
+            if (isNewApp && !IsSaved && AppId != Guid.Empty)
             {
-                await _appRepo.HardDeleteAppAsync(AppId);
+                await AppLibraryService.Instance.HardDeleteAppAsync(AppId);
             }
         }
 

@@ -13,8 +13,6 @@ namespace zennplay_launcher.Services
 {
     public class AppEditorService
     {
-        private readonly AppRepository _appRepo = new();
-
         public async Task<Guid> CreateAppAsync(
                                     string appTitle = "New App",
                                     string appDir = "",
@@ -22,7 +20,8 @@ namespace zennplay_launcher.Services
                                     string? iconSourcePath = null,
                                     Guid? sectionId = null,
                                     bool isGame = true,
-                                    bool isExcluded = false)
+                                    bool isExcluded = false,
+                                    bool notify = true)
         {
             Guid newAppId = Guid.NewGuid();
             string appAssetsDirectory = Path.Combine(DatabaseHelper.GetAssetsDataPath(), newAppId.ToString());
@@ -87,7 +86,7 @@ namespace zennplay_launcher.Services
 
             try
             {
-                await _appRepo.AddAppAsync(appDraft, actions: appActionList, sectionIds: sectionIds);
+                await AppLibraryService.Instance.AddAppAsync(appDraft, actions: appActionList, sectionIds: sectionIds, notify: notify);
             }
             catch
             {

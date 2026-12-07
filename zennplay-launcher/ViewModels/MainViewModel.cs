@@ -168,6 +168,7 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             await _sectionRepo.DeleteSectionAsync(section.Id, SectionRepository.SectionDeleteMode.MoveToUnassigned);
+            await AppLibraryService.Instance.ReloadAsync();
             WeakReferenceMessenger.Default.Send(new SectionsUpdatedMessage());
         }
         catch (InvalidOperationException ex)

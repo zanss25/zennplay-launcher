@@ -47,6 +47,7 @@ public partial class App : Application
     {
         var dbInitializer = new DatabaseInitializer();
         dbInitializer.Initialize();
+        _ = AppLibraryService.Instance.ReloadAsync();
 
         ConfigServices.CreateDefaultConfig();
 

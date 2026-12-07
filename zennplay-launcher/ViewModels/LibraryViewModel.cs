@@ -89,7 +89,6 @@ namespace zennplay_launcher.ViewModels
 
     public partial class LibraryViewModel : ViewModelBase
     {
-        private readonly AppRepository _appRepo = new();
         private readonly SectionRepository _sectionRepo = new();
         private readonly GenreRepository _genreRepo = new();
         private readonly PlatformRepository _platformRepo = new();
@@ -145,14 +144,32 @@ namespace zennplay_launcher.ViewModels
             WeakReferenceMessenger.Default.Register<SectionsUpdatedMessage>(this, async (_, _) =>
             {
                 await LoadFilterMetadataAsync();
-                await LoadLibraryAsync();
+                ApplyView();
             });
+
+            AppLibraryService.Instance.Changed += OnLibraryChanged;
+        }
+
+        private void OnLibraryChanged(object? sender, EventArgs e)
+        {
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+            {
+                ApplyView();
+            }
+            else
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(ApplyView);
+            }
         }
 
         public async Task InitializeAsync()
         {
             await LoadFilterMetadataAsync();
-            await LoadLibraryAsync();
+            if (AppLibraryService.Instance.All.Count == 0)
+            {
+                await AppLibraryService.Instance.ReloadAsync(notify: false);
+            }
+            ApplyView();
         }
 
         public async Task LoadFilterMetadataAsync()
@@ -185,21 +202,18 @@ namespace zennplay_launcher.ViewModels
         {
             if (!_suppressFilterReload)
             {
-                _ = LoadLibraryAsync();
+                ApplyView();
             }
         }
 
-        public async Task LoadLibraryAsync()
+        public void ApplyView()
         {
             var expandedState = SectionGroups.ToDictionary(g => g.SectionId ?? Guid.Empty, g => g.IsExpanded);
 
-            AppSortBy currentSortBy = SelectedSortBy != null ? (AppSortBy)SelectedSortBy.CriteriaId : AppSortBy.Title;
-            SortDirection currentSortDir = SelectedSortDirection != null ? (SortDirection)SelectedSortDirection.CriteriaId : SortDirection.Ascending;
-
-            var selectedSectionIds = FilterSections.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-            var selectedGenreIds = FilterGenres.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-            var selectedPlatformIds = FilterPlatforms.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-            var selectedTagIds = FilterTags.Where(x => x.IsChecked).Select(x => x.Id).ToList();
+            var selectedSectionIds = FilterSections.Where(x => x.IsChecked).Select(x => x.Id).ToHashSet();
+            var selectedGenreIds = FilterGenres.Where(x => x.IsChecked).Select(x => x.Id).ToHashSet();
+            var selectedPlatformIds = FilterPlatforms.Where(x => x.IsChecked).Select(x => x.Id).ToHashSet();
+            var selectedTagIds = FilterTags.Where(x => x.IsChecked).Select(x => x.Id).ToHashSet();
 
             bool? isGameFilter = SelectedAppTypeIndex switch
             {
@@ -208,27 +222,27 @@ namespace zennplay_launcher.ViewModels
                 _ => null
             };
 
-            var criteria = new AppFilterCriteria
+            IEnumerable<AppModel> q = AppLibraryService.Instance.All;
+
+            var query = SearchQuery?.Trim();
+            if (!string.IsNullOrWhiteSpace(query))
             {
-                SearchQuery = SearchQuery,
-                OnlyFavorites = OnlyFavorites ? true : null,
-                OnlyInstalled = OnlyInstalled ? true : null,
-                OnlyPinned = OnlyPinned ? true : null,
-                IsGame = isGameFilter,
-                SectionIds = selectedSectionIds.Count > 0 ? selectedSectionIds : null,
-                GenreIds = selectedGenreIds.Count > 0 ? selectedGenreIds : null,
-                PlatformIds = selectedPlatformIds.Count > 0 ? selectedPlatformIds : null,
-                TagIds = selectedTagIds.Count > 0 ? selectedTagIds : null,
-                SortBy = currentSortBy,
-                SortDirection = currentSortDir
-            };
+                q = q.Where(a =>
+                    a.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrWhiteSpace(a.SortingTitle) && a.SortingTitle.Contains(query, StringComparison.OrdinalIgnoreCase)));
+            }
 
-            var filteredApps = (await _appRepo.GetAppsFilteredAsync(criteria)).ToList();
-            var mappings = await _sectionRepo.GetAllAppSectionMappingsAsync();
+            if (OnlyFavorites) q = q.Where(a => a.IsFavorite);
+            if (OnlyInstalled) q = q.Where(a => a.IsInstalled);
+            if (OnlyPinned) q = q.Where(a => a.IsPinned);
+            if (isGameFilter.HasValue) q = q.Where(a => a.IsGame == isGameFilter.Value);
 
-            var sectionsByApp = mappings
-                .GroupBy(m => m.AppId)
-                .ToDictionary(g => g.Key, g => g.Select(x => x.SectionId).ToHashSet());
+            if (selectedSectionIds.Count > 0) q = q.Where(a => a.SectionIds.Any(id => selectedSectionIds.Contains(id)));
+            if (selectedGenreIds.Count > 0) q = q.Where(a => a.GenreIds.Any(id => selectedGenreIds.Contains(id)));
+            if (selectedPlatformIds.Count > 0) q = q.Where(a => a.PlatformIds.Any(id => selectedPlatformIds.Contains(id)));
+            if (selectedTagIds.Count > 0) q = q.Where(a => a.TagIds.Any(id => selectedTagIds.Contains(id)));
+
+            var filteredApps = AppLibraryService.Sort(q, _activeSortBy, _activeSortDirection).ToList();
 
             var sectionsToShow = selectedSectionIds.Count > 0
                 ? AllSections.Where(s => selectedSectionIds.Contains(s.Id)).ToList()
@@ -239,11 +253,10 @@ namespace zennplay_launcher.ViewModels
             foreach (var section in sectionsToShow)
             {
                 var rows = filteredApps
-                    .Where(a => sectionsByApp.TryGetValue(a.Id, out var secIds) && secIds.Contains(section.Id))
+                    .Where(a => a.SectionIds.Contains(section.Id))
                     .Select(a => new LibraryAppRow(a, section.Id, section.Name))
                     .ToList();
 
-                // Tampilkan group jika ada app atau tidak sedang memfilter teks/section lain
                 if (rows.Count > 0 || (string.IsNullOrWhiteSpace(SearchQuery) && selectedSectionIds.Count == 0))
                 {
                     var grp = new LibrarySectionGroup(section, rows);
@@ -253,12 +266,11 @@ namespace zennplay_launcher.ViewModels
                 }
             }
 
-            // Unassigned apps di akhir (hanya jika tidak memfilter section spesifik)
             if (selectedSectionIds.Count == 0)
             {
                 var validSectionIds = AllSections.Select(s => s.Id).ToHashSet();
                 var unassignedRows = filteredApps
-                    .Where(a => !sectionsByApp.TryGetValue(a.Id, out var secIds) || !secIds.Any(id => validSectionIds.Contains(id)))
+                    .Where(a => !a.SectionIds.Any(id => validSectionIds.Contains(id)))
                     .Select(a => new LibraryAppRow(a, null, "Unassigned"))
                     .ToList();
 
@@ -313,72 +325,7 @@ namespace zennplay_launcher.ViewModels
                 _suppressFilterReload = false;
             }
 
-            _ = LoadLibraryWithCustomSortAsync(_activeSortBy, _activeSortDirection);
-        }
-
-        private async Task LoadLibraryWithCustomSortAsync(AppSortBy sortBy, SortDirection sortDirection)
-        {
-            var expandedState = SectionGroups.ToDictionary(g => g.SectionId ?? Guid.Empty, g => g.IsExpanded);
-
-            var selectedSectionIds = FilterSections.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-            var selectedGenreIds = FilterGenres.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-            var selectedPlatformIds = FilterPlatforms.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-            var selectedTagIds = FilterTags.Where(x => x.IsChecked).Select(x => x.Id).ToList();
-
-            bool? isGameFilter = SelectedAppTypeIndex switch { 1 => true, 2 => false, _ => null };
-
-            var criteria = new AppFilterCriteria
-            {
-                SearchQuery = SearchQuery,
-                OnlyFavorites = OnlyFavorites ? true : null,
-                OnlyInstalled = OnlyInstalled ? true : null,
-                OnlyPinned = OnlyPinned ? true : null,
-                IsGame = isGameFilter,
-                SectionIds = selectedSectionIds.Count > 0 ? selectedSectionIds : null,
-                GenreIds = selectedGenreIds.Count > 0 ? selectedGenreIds : null,
-                PlatformIds = selectedPlatformIds.Count > 0 ? selectedPlatformIds : null,
-                TagIds = selectedTagIds.Count > 0 ? selectedTagIds : null,
-                SortBy = sortBy,
-                SortDirection = sortDirection
-            };
-
-            var filteredApps = (await _appRepo.GetAppsFilteredAsync(criteria)).ToList();
-            var mappings = await _sectionRepo.GetAllAppSectionMappingsAsync();
-            var sectionsByApp = mappings.GroupBy(m => m.AppId).ToDictionary(g => g.Key, g => g.Select(x => x.SectionId).ToHashSet());
-
-            var sectionsToShow = selectedSectionIds.Count > 0
-                ? AllSections.Where(s => selectedSectionIds.Contains(s.Id)).ToList()
-                : AllSections.ToList();
-
-            var groups = new List<LibrarySectionGroup>();
-            foreach (var section in sectionsToShow)
-            {
-                var rows = filteredApps
-                    .Where(a => sectionsByApp.TryGetValue(a.Id, out var secIds) && secIds.Contains(section.Id))
-                    .Select(a => new LibraryAppRow(a, section.Id, section.Name))
-                    .ToList();
-                if (rows.Count > 0 || (string.IsNullOrWhiteSpace(SearchQuery) && selectedSectionIds.Count == 0))
-                {
-                    var grp = new LibrarySectionGroup(section, rows);
-                    if (expandedState.TryGetValue(section.Id, out bool isExp)) grp.IsExpanded = isExp;
-                    groups.Add(grp);
-                }
-            }
-
-            if (selectedSectionIds.Count == 0)
-            {
-                var validSectionIds = AllSections.Select(s => s.Id).ToHashSet();
-                var unassignedRows = filteredApps
-                    .Where(a => !sectionsByApp.TryGetValue(a.Id, out var secIds) || !secIds.Any(id => validSectionIds.Contains(id)))
-                    .Select(a => new LibraryAppRow(a, null, "Unassigned"))
-                    .ToList();
-                var unassignedGroup = new LibrarySectionGroup(null, unassignedRows);
-                if (expandedState.TryGetValue(Guid.Empty, out bool isExp)) unassignedGroup.IsExpanded = isExp;
-                groups.Add(unassignedGroup);
-            }
-
-            SectionGroups = new ObservableCollection<LibrarySectionGroup>(groups);
-            TotalAppsCount = filteredApps.Count;
+            ApplyView();
         }
 
         partial void OnSearchQueryChanged(string value)
@@ -395,15 +342,24 @@ namespace zennplay_launcher.ViewModels
                     await Task.Delay(150, token);
                     if (!token.IsCancellationRequested)
                     {
-                        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(LoadLibraryAsync);
+                        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(ApplyView);
                     }
                 }
                 catch (OperationCanceledException) { }
             }, token);
         }
 
-        partial void OnSelectedSortByChanged(UISortCriteriaModel? value) => TriggerReload();
-        partial void OnSelectedSortDirectionChanged(UISortCriteriaModel? value) => TriggerReload();
+        partial void OnSelectedSortByChanged(UISortCriteriaModel? value)
+        {
+            if (value != null) _activeSortBy = (AppSortBy)value.CriteriaId;
+            TriggerReload();
+        }
+
+        partial void OnSelectedSortDirectionChanged(UISortCriteriaModel? value)
+        {
+            if (value != null) _activeSortDirection = (SortDirection)value.CriteriaId;
+            TriggerReload();
+        }
         partial void OnOnlyFavoritesChanged(bool value) => TriggerReload();
         partial void OnOnlyInstalledChanged(bool value) => TriggerReload();
         partial void OnOnlyPinnedChanged(bool value) => TriggerReload();
@@ -413,7 +369,7 @@ namespace zennplay_launcher.ViewModels
         private void ToggleFilterPanel() => IsFilterPanelOpen = !IsFilterPanelOpen;
 
         [RelayCommand]
-        private async Task ClearFiltersAsync()
+        private void ClearFilters()
         {
             _suppressFilterReload = true;
             SearchQuery = string.Empty;
@@ -428,7 +384,7 @@ namespace zennplay_launcher.ViewModels
             foreach (var item in FilterTags) item.IsChecked = false;
             _suppressFilterReload = false;
 
-            await LoadLibraryAsync();
+            ApplyView();
         }
 
         [RelayCommand]
@@ -441,29 +397,20 @@ namespace zennplay_launcher.ViewModels
             {
                 await _dialogService.ShowAppPropertiesAsync(resultAppId.Value, isNew: true, null);
             }
-
-            await LoadLibraryAsync();
         }
 
         [RelayCommand]
         private async Task LaunchRowAsync(LibraryAppRow? row)
         {
             if (row == null) return;
-            if (await _launchService.LaunchPrimaryActionAsync(row.App))
-            {
-                await LoadLibraryAsync();
-            }
+            await _launchService.LaunchPrimaryActionAsync(row.App);
         }
 
         [RelayCommand]
         private async Task EditRowAsync(LibraryAppRow? row)
         {
             if (row == null) return;
-            bool isSaved = await _dialogService.ShowAppPropertiesAsync(row.App.Id, isNew: false, row.SectionId);
-            if (isSaved)
-            {
-                await LoadLibraryAsync();
-            }
+            await _dialogService.ShowAppPropertiesAsync(row.App.Id, isNew: false, row.SectionId);
         }
 
         [RelayCommand]
@@ -479,22 +426,18 @@ namespace zennplay_launcher.ViewModels
         private async Task PinRowAsync(LibraryAppRow? row)
         {
             if (row == null) return;
-            row.App.IsPinned = !row.App.IsPinned;
-            await _appRepo.UpdateAppAsync(row.App);
-            await LoadLibraryAsync();
+            await AppLibraryService.Instance.SetPinnedAsync(row.App.Id, !row.App.IsPinned);
         }
 
         public async Task MoveRowToSectionAsync(LibraryAppRow row, Guid? targetSectionId)
         {
             if (row.SectionId == targetSectionId) return;
-            await _sectionRepo.MoveAppBetweenSectionsAsync(row.App.Id, row.SectionId, targetSectionId);
-            await LoadLibraryAsync();
+            await AppLibraryService.Instance.MoveAppBetweenSectionsAsync(row.App.Id, row.SectionId, targetSectionId);
         }
 
         public async Task AddRowToSectionAsync(LibraryAppRow row, Guid targetSectionId)
         {
-            await _sectionRepo.AssignUnassignedAppToSectionAsync(row.App.Id, targetSectionId);
-            await LoadLibraryAsync();
+            await AppLibraryService.Instance.AssignAppToSectionAsync(row.App.Id, targetSectionId);
         }
 
         [RelayCommand]
@@ -515,8 +458,7 @@ namespace zennplay_launcher.ViewModels
         private async Task RemoveRowFromSectionAsync(LibraryAppRow? row)
         {
             if (row == null || !row.SectionId.HasValue) return;
-            await _sectionRepo.RemoveAppFromSectionAsync(row.App.Id, row.SectionId.Value);
-            await LoadLibraryAsync();
+            await AppLibraryService.Instance.RemoveAppFromSectionAsync(row.App.Id, row.SectionId.Value);
         }
 
         [RelayCommand]
@@ -534,8 +476,7 @@ namespace zennplay_launcher.ViewModels
 
             if (!confirmed) return;
 
-            await _appRepo.SoftDeleteAppAsync(row.App.Id);
-            await LoadLibraryAsync();
+            await AppLibraryService.Instance.SoftDeleteAppAsync(row.App.Id);
         }
 
         [RelayCommand]
@@ -553,8 +494,7 @@ namespace zennplay_launcher.ViewModels
 
             if (!confirmed) return;
 
-            await _appRepo.HardDeleteAppAsync(row.App.Id);
-            await LoadLibraryAsync();
+            await AppLibraryService.Instance.HardDeleteAppAsync(row.App.Id);
         }
     }
 }

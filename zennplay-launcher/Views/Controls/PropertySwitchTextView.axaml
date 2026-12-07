@@ -7,7 +7,10 @@
         <Setter Property="Template">
             <ControlTemplate>
                 
-                <Grid ColumnDefinitions="Auto, *" VerticalAlignment="Center" Margin="0,0,0,12">
+                <Grid ColumnDefinitions="Auto, *" 
+                      VerticalAlignment="Center" 
+                      ColumnSpacing="8"
+                      Margin="0,0,0,12">
                     
                     <ToggleSwitch Grid.Column="0"
                                   OnContent="" OffContent=""

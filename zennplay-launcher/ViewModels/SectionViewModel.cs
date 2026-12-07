@@ -1,6 +1,7 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Metadata;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -34,9 +35,7 @@ namespace zennplay_launcher.ViewModels
         private readonly IDialogService _dialogService = new DialogService();
 
         // Properti untuk menampung apps
-        private readonly AppRepository _appRepo = new();
         private readonly SectionRepository _sectionRepo = new();
-        private readonly LaunchSessionRepository _launchSessionRepo = new();
         private CancellationTokenSource? _searchCts;
         private readonly AppLaunchService _launchService = new();
 
@@ -134,6 +133,19 @@ namespace zennplay_launcher.ViewModels
             {
                 await LoadAllSectionsAsync();
             });
+            AppLibraryService.Instance.Changed += OnLibraryChanged;
+        }
+
+        private void OnLibraryChanged(object? sender, EventArgs e)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                ApplyView();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(ApplyView);
+            }
         }
 
         private void OnDisplayedAppsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -151,36 +163,47 @@ namespace zennplay_launcher.ViewModels
         {
             if (value != null && value.Id != Guid.Empty)
             {
-                _ = LoadAppsAsync();
+                if (AppLibraryService.Instance.All.Count == 0)
+                {
+                    _ = LoadAppsAsync();
+                }
+                else
+                {
+                    ApplyView();
+                }
             }
+        }
+
+        private void ApplyView()
+        {
+            var selectedId = SelectedApp?.Id;
+
+            IEnumerable<AppModel> q = AppLibraryService.Instance.InSection(SectionId);
+
+            var query = SearchQuery?.Trim();
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                q = q.Where(a =>
+                    a.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrWhiteSpace(a.SortingTitle) && a.SortingTitle.Contains(query, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            var by = SelectedSortBy != null ? (AppSortBy)SelectedSortBy.CriteriaId : AppSortBy.Title;
+            var dir = SelectedSortDirection != null ? (SortDirection)SelectedSortDirection.CriteriaId : SortDirection.Ascending;
+
+            q = AppLibraryService.Sort(q, by, dir, pinnedFirst: true);
+
+            DisplayedApps = new ObservableCollection<AppModel>(q);
+            OnPropertyChanged(nameof(IsNoAppInfoVisible));
+
+            if (selectedId.HasValue)
+                SelectedApp = DisplayedApps.FirstOrDefault(a => a.Id == selectedId.Value);
         }
 
         public async Task LoadAppsAsync()
         {
-            var selectedId = SelectedApp?.Id;
-
-            AppSortBy currentSortBy = AppSortBy.Title;
-            SortDirection currentSortDirection = SortDirection.Ascending;
-            if (SelectedSortBy != null) currentSortBy = (AppSortBy)SelectedSortBy.CriteriaId;
-            if (SelectedSortDirection != null) currentSortDirection = (SortDirection)SelectedSortDirection.CriteriaId;
-
-            var criteria = new AppFilterCriteria
-            {
-                SectionIds = new List<Guid> { SectionId },
-                SearchQuery = SearchQuery,
-                SortBy = currentSortBy,
-                SortDirection = currentSortDirection
-            };
-
-            IEnumerable<AppModel> apps = await _appRepo.GetAppsFilteredAsync(criteria);
-            var sortedApps = apps.OrderByDescending(a => a.IsPinned);
-
-            DisplayedApps = new ObservableCollection<AppModel>(sortedApps);
-
-            if (selectedId.HasValue)
-            {
-                SelectedApp = DisplayedApps.FirstOrDefault(a => a.Id == selectedId.Value);
-            }
+            await AppLibraryService.Instance.ReloadAsync(notify: false);
+            ApplyView();
         }
 
         partial void OnSearchQueryChanged(string value)
@@ -197,7 +220,7 @@ namespace zennplay_launcher.ViewModels
                     await Task.Delay(150, token);
                     if (!token.IsCancellationRequested)
                     {
-                        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(LoadAppsAsync);
+                        await Dispatcher.UIThread.InvokeAsync(ApplyView);
                     }
                 }
                 catch (OperationCanceledException)
@@ -223,7 +246,7 @@ namespace zennplay_launcher.ViewModels
 
         private async Task LoadSelectedAppActionsAsync(AppModel app)
         {
-            var actions = await _appRepo.GetAppActionsAsync(app.Id);
+            var actions = await AppLibraryService.Instance.GetAppActionsAsync(app.Id);
             if (SelectedApp?.Id == app.Id)
             {
                 SelectedAppActions.Clear();
@@ -235,15 +258,8 @@ namespace zennplay_launcher.ViewModels
             }
         }
 
-        partial void OnSelectedSortByChanged(UISortCriteriaModel? value)
-        {
-            _ = LoadAppsAsync();
-        }
-
-        partial void OnSelectedSortDirectionChanged(UISortCriteriaModel? value)
-        {
-            _ = LoadAppsAsync();
-        }
+        partial void OnSelectedSortByChanged(UISortCriteriaModel? value) => ApplyView();
+        partial void OnSelectedSortDirectionChanged(UISortCriteriaModel? value) => ApplyView();
 
         partial void OnSelectedViewModeChanged(BasicTabModel? value)
         {
@@ -262,12 +278,7 @@ namespace zennplay_launcher.ViewModels
 
             if (resultAppId.HasValue)
             {
-                bool isSaved = await _dialogService.ShowAppPropertiesAsync(resultAppId.Value, isNew: true, SectionId);
-                await LoadAppsAsync();
-            }
-            else
-            {
-                await LoadAppsAsync();
+                await _dialogService.ShowAppPropertiesAsync(resultAppId.Value, isNew: true, SectionId);
             }
         }
 
@@ -277,13 +288,9 @@ namespace zennplay_launcher.ViewModels
             if (app == null) return;
 
             bool isSaved = await _dialogService.ShowAppPropertiesAsync(app.Id, isNew: false, SectionId);
-            if (isSaved)
+            if (isSaved && SelectedApp != null)
             {
-                await LoadAppsAsync();
-                if (SelectedApp != null)
-                {
-                    await LoadSelectedAppActionsAsync(SelectedApp);
-                }
+                await LoadSelectedAppActionsAsync(SelectedApp);
             }
         }
 
@@ -301,10 +308,10 @@ namespace zennplay_launcher.ViewModels
             IsViewingDetail = false;
         }
 
-        private void RefreshIfMine(Guid appId)
+        private async Task RefreshIfMine(Guid appId)
         {
             if (!DisplayedApps.Any(a => a.Id == appId)) return;
-            Avalonia.Threading.Dispatcher.UIThread.Post(async () => await LoadAppsAsync());
+            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(ApplyView);
         }
 
         [RelayCommand]
@@ -312,16 +319,8 @@ namespace zennplay_launcher.ViewModels
         {
             if (app == null) return;
 
-            var actions = await _appRepo.GetAppActionsAsync(app.Id);
-            var primaryAction = actions.FirstOrDefault();
-
-            if (primaryAction == null || string.IsNullOrWhiteSpace(primaryAction.Target))
-            {
-                Debug.WriteLine($"No launchable action found for '{app.Title}'.");
-                return;
-            }
-
-            await LaunchActionInternalAsync(primaryAction, app);
+            bool bypass = MainWindow.IsBypassModifierPressed();
+            await _launchService.LaunchPrimaryActionAsync(app, bypass);
         }
 
         [RelayCommand]
@@ -346,18 +345,7 @@ namespace zennplay_launcher.ViewModels
         private async Task PinAppAsync(AppModel? app)
         {
             if (app == null) return;
-            bool isPinned = app.IsPinned;
-            if (!isPinned)
-            {
-                app.IsPinned = true;
-            }
-            else
-            {
-                app.IsPinned = false;
-            }
-
-            await _appRepo.UpdateAppAsync(app);
-            await LoadAppsAsync();
+            await AppLibraryService.Instance.SetPinnedAsync(app.Id, !app.IsPinned);
         }
 
         [RelayCommand]
@@ -384,8 +372,7 @@ namespace zennplay_launcher.ViewModels
 
             if (!confirmed) return;
 
-            await _appRepo.SoftDeleteAppAsync(app.Id);
-            await LoadAppsAsync();
+            await AppLibraryService.Instance.SoftDeleteAppAsync(app.Id);
         }
 
         [RelayCommand]
@@ -403,8 +390,7 @@ namespace zennplay_launcher.ViewModels
 
             if (!confirmed) return;
 
-            await _appRepo.HardDeleteAppAsync(app.Id);
-            await LoadAppsAsync();
+            await AppLibraryService.Instance.HardDeleteAppAsync(app.Id);
         }
     }
 }

@@ -14,7 +14,6 @@ namespace zennplay_launcher.Services
 {
     public class AppLaunchService
     {
-        private readonly AppRepository _appRepo = new();
         private readonly LaunchSessionRepository _launchSessionRepo = new();
         private readonly AppProcessMonitor _monitor = new();
 
@@ -25,7 +24,7 @@ namespace zennplay_launcher.Services
 
         public async Task<bool> LaunchPrimaryActionAsync(AppModel app, bool bypassPostLaunch = false)
         {
-            var actions = await _appRepo.GetAppActionsAsync(app.Id);
+            var actions = await AppLibraryService.Instance.GetAppActionsAsync(app.Id);
             var primaryAction = actions.FirstOrDefault();
 
             if (primaryAction == null || string.IsNullOrWhiteSpace(primaryAction.Target))
@@ -71,6 +70,7 @@ namespace zennplay_launcher.Services
                     // tidak ada PID untuk dilacak (misalnya target .url): catat sebagai sesi instan seperti sebelumnya
                     Guid sessionId = await _launchSessionRepo.StartSessionAsync(app.Id);
                     await _launchSessionRepo.EndSessionAsync(sessionId, app.Id);
+                    await AppLibraryService.Instance.RefreshAppStatsAsync(app.Id);
                     WeakReferenceMessenger.Default.Send(new AppExitedMessage(app.Id, TimeSpan.Zero));
                 }
 
@@ -106,6 +106,7 @@ namespace zennplay_launcher.Services
             {
                 _running.TryRemove(appId, out _);
                 await _launchSessionRepo.EndSessionAsync(sessionId, appId);
+                await AppLibraryService.Instance.RefreshAppStatsAsync(appId);
             }
         }
 
