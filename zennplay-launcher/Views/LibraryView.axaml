@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="using:zennplay_launcher"
              xmlns:controls="using:zennplay_launcher.Views.Controls"
              xmlns:converters="using:zennplay_launcher.Converters"
              xmlns:models="using:zennplay_launcher.Models"
@@ -261,7 +262,8 @@
                                                 <TableViewColumn.CellTemplate>
                                                     <DataTemplate DataType="viewmodels:LibraryAppRow">
                                                         <Border Width="22" Height="22"
-                                                                CornerRadius="4"
+                                                                CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
+                                                                    Path=Appearance.EffectiveIconCornerRadius}"
                                                                 ClipToBounds="True"
                                                                 HorizontalAlignment="Center"
                                                                 VerticalAlignment="Center">

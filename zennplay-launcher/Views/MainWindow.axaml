@@ -56,7 +56,7 @@
             <!-- Contents --> 
             <SplitView IsPaneOpen="{Binding IsSidebarOpen}"
                        DisplayMode="CompactInline"
-                       CompactPaneLength="71"
+                       CompactPaneLength="65"
                        OpenPaneLength="220"
                        PaneBackground="Transparent"
                        Grid.RowSpan="2">

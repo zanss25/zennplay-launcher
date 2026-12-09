@@ -21,7 +21,7 @@
                 BorderBrush="{DynamicResource BorderCommonBrush}"
                 BorderThickness="0,0,1,0">
             <ListBox ItemsSource="{Binding DisplayedApps}"
-                     SelectedItem="{Binding SelectedApp, Mode=TwoWay}"
+                     SelectedItem="{Binding ActiveApp, Mode=TwoWay}"
                      Background="Transparent"
                      BorderThickness="0"
                      Padding="6,6,6,6"
@@ -39,7 +39,8 @@
 
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="models:AppModel">
-                        <Border Padding="10,5"
+                        <Border PointerPressed="AppItem_PointerPressed"
+                                Padding="10,5"
                                 Background="Transparent"
                                 HorizontalAlignment="Stretch">
 

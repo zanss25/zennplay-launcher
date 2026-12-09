@@ -18,6 +18,18 @@
         <MenuItem.Styles>
             <Style Selector="MenuItem > MenuItem" x:DataType="models:SectionModel">
                 <Setter Property="Header" Value="{Binding Name}"/>
+                <Setter Property="Command" Value="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).AddSelectedAppsToSectionCommand}"/>
+                <Setter Property="CommandParameter" Value="{Binding}"/>
+            </Style>
+        </MenuItem.Styles>
+    </MenuItem>
+    <MenuItem Header="Move to"
+              ItemsSource="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).AllSections}">
+        <MenuItem.Styles>
+            <Style Selector="MenuItem > MenuItem" x:DataType="models:SectionModel">
+                <Setter Property="Header" Value="{Binding Name}"/>
+                <Setter Property="Command" Value="{Binding $parent[UserControl].((viewmodels:SectionViewModel)DataContext).MoveSelectedAppsToSectionCommand}"/>
+                <Setter Property="CommandParameter" Value="{Binding}"/>
             </Style>
         </MenuItem.Styles>
     </MenuItem>

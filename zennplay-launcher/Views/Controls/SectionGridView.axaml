@@ -30,13 +30,13 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="models:AppModel">
                     <Button Classes="CoverButton" 
+                            PointerPressed="AppItem_PointerPressed"
                             Margin="8" 
                             Padding="0" 
                             Width="149"
                             Height="223"
                             CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
                                 Path=Appearance.EffectiveCoverCornerRadius}"
-                            ClipToBounds="True"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             HorizontalContentAlignment="Stretch"
@@ -50,24 +50,23 @@
 
                         <Border CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
                                         Path=Appearance.EffectiveCoverCornerRadius}"
-                                    ClipToBounds="True">
+                                ClipToBounds="True">
                             <Grid>
                                 <!-- Fallback jika Cover kosong -->
-                                <Border Background="{DynamicResource CoverGridBrush}">
+                                <Border IsVisible="{Binding CoverPath, Converter={x:Static StringConverters.IsNullOrEmpty}}">
                                     <StackPanel HorizontalAlignment="Center" 
                                                 VerticalAlignment="Center"
                                                 Orientation="Vertical" 
                                                 Spacing="5">
-                                        <!-- 1. Game Icon (32x32) -->
-                                        <Border Grid.Column="0"
-                                                Width="64" Height="64"
+                                        <!-- 1. Game Icon -->
+                                        <Border Width="64" Height="64"
                                                 CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
                                                     Path=Appearance.EffectiveIconCornerRadius}"
                                                 ClipToBounds="True"
                                                 VerticalAlignment="Center">
-                                            <Image Source="{Binding IconPath,
-                                                            Converter={x:Static converters:BitmapAssetValueConverter.Instance},
-                                                            ConverterParameter=180}" 
+                                            <Image converters:AsyncImageLoader.SourcePath="{Binding IconPath}"
+                                                   converters:AsyncImageLoader.DecodeWidth="128"
+                                                   RenderOptions.BitmapInterpolationMode="MediumQuality"
                                                    Stretch="UniformToFill"/>
                                         </Border>
                                         <TextBlock Text="{Binding Title}" 
@@ -83,10 +82,11 @@
 
                                 <!-- Cover Image (2:3) -->
                                 <Border HorizontalAlignment="Stretch" 
-                                        VerticalAlignment="Stretch">
-                                    <Image Source="{Binding CoverPath,
-                                                    Converter={x:Static converters:BitmapAssetValueConverter.Instance},
-                                                    ConverterParameter=550}" 
+                                        VerticalAlignment="Stretch"
+                                        IsVisible="{Binding CoverPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <Image converters:AsyncImageLoader.SourcePath="{Binding CoverPath}"
+                                           converters:AsyncImageLoader.DecodeWidth="300"
+                                           RenderOptions.BitmapInterpolationMode="MediumQuality"
                                            Stretch="UniformToFill"/>
                                 </Border>
 

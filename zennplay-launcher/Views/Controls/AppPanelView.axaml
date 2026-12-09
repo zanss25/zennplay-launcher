@@ -14,7 +14,7 @@
 
     <Grid RowDefinitions="*,Auto">
         <!-- ═══ PLACEHOLDER SAAT BELUM ADA APP DIPILIH ═══ -->
-        <Grid Grid.Row="0" IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNull}}" IsHitTestVisible="False">
+        <Grid Grid.Row="0" IsVisible="{Binding ActiveApp, Converter={x:Static ObjectConverters.IsNull}}" IsHitTestVisible="False">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
                 <TextBlock Text="Select a game to view details"
                            FontFamily="{DynamicResource FontCommon}"
@@ -25,14 +25,14 @@
         </Grid>
 
         <!-- ═══ DETAIL CONTENT SAAT SELECTED APP ADA ═══ -->
-        <Grid Grid.Row="0" IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNotNull}}"
+        <Grid Grid.Row="0" IsVisible="{Binding ActiveApp, Converter={x:Static ObjectConverters.IsNotNull}}"
               RowDefinitions="Auto, *" IsHitTestVisible="False">
 
             <!-- ── HERO AREA (Cover / Background / Title) ── -->
             <Grid Grid.Row="0" Height="260">
 
                 <!-- Background Art dengan overlay gelap -->
-                <Image Source="{Binding SelectedApp.BackgroundPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}"
+                <Image Source="{Binding ActiveApp.BackgroundPath, Converter={x:Static converters:BitmapAssetValueConverter.Instance}}"
                        Stretch="UniformToFill"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
@@ -61,7 +61,7 @@
                                     ClipToBounds="True"
                                     BorderBrush="{DynamicResource IconAndAvatarBorderBrush}"
                                     BorderThickness="1">
-                                <Image Source="{Binding SelectedApp.CoverPath,
+                                <Image Source="{Binding ActiveApp.CoverPath,
                                                 Converter={x:Static converters:BitmapAssetValueConverter.Instance},
                                                 ConverterParameter=250}"
                                        Stretch="UniformToFill"/>
@@ -78,7 +78,7 @@
                                     CornerRadius="{Binding Source={x:Static local:App.ActiveConfig},
                                         Path=Appearance.EffectiveIconCornerRadius}"
                                     ClipToBounds="True">
-                                <Image Source="{Binding SelectedApp.IconPath,
+                                <Image Source="{Binding ActiveApp.IconPath,
                                                 Converter={x:Static converters:BitmapAssetValueConverter.Instance},
                                                 ConverterParameter=180}"
                                        Stretch="UniformToFill"/>
@@ -87,12 +87,12 @@
 
                         <!-- Title + status -->
                         <StackPanel VerticalAlignment="Bottom" Spacing="4" Margin="0,0,0,10">
-                            <TextBlock Text="{Binding SelectedApp.Title}"
+                            <TextBlock Text="{Binding ActiveApp.Title}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="26"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TextCommonBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.CompletionStatus}"
+                            <TextBlock Text="{Binding ActiveApp.CompletionStatus}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="12"
                                        Foreground="{DynamicResource TextWindowBrush}"/>
@@ -116,7 +116,7 @@
                                    LetterSpacing="2"
                                    Foreground="{DynamicResource TextWindowBrush}"
                                    Margin="0,0,0,2"/>
-                        <TextBlock Text="{Binding SelectedApp.Desc}"
+                        <TextBlock Text="{Binding ActiveApp.Desc}"
                                    FontFamily="{DynamicResource FontCommon}"
                                    FontSize="13"
                                    Foreground="{DynamicResource TextCommonBrush}"
@@ -134,7 +134,7 @@
                                        FontSize="10" FontWeight="SemiBold"
                                        LetterSpacing="2"
                                        Foreground="{DynamicResource TextWindowBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.Version}"
+                            <TextBlock Text="{Binding ActiveApp.Version}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="13"
                                        Foreground="{DynamicResource TextCommonBrush}"/>
@@ -147,7 +147,7 @@
                                        FontSize="10" FontWeight="SemiBold"
                                        LetterSpacing="2"
                                        Foreground="{DynamicResource TextWindowBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.ReleaseDate}"
+                            <TextBlock Text="{Binding ActiveApp.ReleaseDate}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="13"
                                        Foreground="{DynamicResource TextCommonBrush}"/>
@@ -160,7 +160,7 @@
                                        FontSize="10" FontWeight="SemiBold"
                                        LetterSpacing="2"
                                        Foreground="{DynamicResource TextWindowBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.LaunchTimes}"
+                            <TextBlock Text="{Binding ActiveApp.LaunchTimes}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="13"
                                        Foreground="{DynamicResource TextCommonBrush}"/>
@@ -173,7 +173,7 @@
                                        FontSize="10" FontWeight="SemiBold"
                                        LetterSpacing="2"
                                        Foreground="{DynamicResource TextWindowBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.LastLaunched}"
+                            <TextBlock Text="{Binding ActiveApp.LastLaunched}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="13"
                                        Foreground="{DynamicResource TextCommonBrush}"/>
@@ -186,7 +186,7 @@
                                        FontSize="10" FontWeight="SemiBold"
                                        LetterSpacing="2"
                                        Foreground="{DynamicResource TextWindowBrush}"/>
-                            <TextBlock Text="{Binding SelectedApp.Source}"
+                            <TextBlock Text="{Binding ActiveApp.Source}"
                                        FontFamily="{DynamicResource FontCommon}"
                                        FontSize="13"
                                        Foreground="{DynamicResource TextCommonBrush}"/>
@@ -202,7 +202,7 @@
                 BorderBrush="{DynamicResource BorderCommonBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="24,12"
-                IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNotNull}}">
+                IsVisible="{Binding ActiveApp, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid ColumnDefinitions="*, Auto">
 
                 <!-- Kiri: info ringkas status -->
@@ -216,7 +216,7 @@
                                     FontSize="10" FontWeight="SemiBold"
                                     LetterSpacing="2"
                                     Foreground="{DynamicResource TextWindowBrush}"/>
-                        <TextBlock Text="{Binding SelectedApp.CompletionStatus}"
+                        <TextBlock Text="{Binding ActiveApp.CompletionStatus}"
                                     FontFamily="{DynamicResource FontCommon}"
                                     FontSize="12"
                                     Foreground="{DynamicResource TextCommonBrush}"/>
@@ -235,7 +235,7 @@
                             Padding="14,8"
                             MinWidth="0"
                             Command="{Binding EditAppCommand}"
-                            CommandParameter="{Binding SelectedApp}"/>
+                            CommandParameter="{Binding ActiveApp}"/>
 
                     <!-- Tombol LAUNCH + Action Picker (Split Button) -->
                     <StackPanel Orientation="Horizontal" Spacing="1">
@@ -245,7 +245,7 @@
                                 MinWidth="0"
                                 CornerRadius="4,0,0,4"
                                 Command="{Binding LaunchAppCommand}"
-                                CommandParameter="{Binding SelectedApp}"/>
+                                CommandParameter="{Binding ActiveApp}"/>
 
                         <Button x:Name="ActionsSplitBtn"
                                 Classes="ButtonPrimary"
@@ -267,7 +267,7 @@
                                     HorizontalAlignment="Center"/>
                             <Button.Flyout>
                                 <Flyout Placement="TopEdgeAlignedRight">
-                                    <ItemsControl ItemsSource="{Binding SelectedAppActions}">
+                                    <ItemsControl ItemsSource="{Binding ActiveAppActions}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="models:AppActionModel">
                                                 <Button Classes="ButtonPopup"

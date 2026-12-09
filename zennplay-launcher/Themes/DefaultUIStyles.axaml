@@ -546,7 +546,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
 
-    <!-- Scroll Bar (Simple) -->
+    <!-- Cover Button -->
     <Style Selector="Button.CoverButton">
         <Setter Property="Background" Value="{DynamicResource CoverGridBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextCommonActiveBrush}"/>
@@ -556,11 +556,13 @@
         <Setter Property="BorderThickness" Value="1.5"/>
 
         <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BtnCommonHoverBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CoverGridBorderHoverBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
         <Style Selector="^:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BtnCommonPressedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BtnPrimaryBorderPressedBrush}"/>
         </Style>
     </Style>

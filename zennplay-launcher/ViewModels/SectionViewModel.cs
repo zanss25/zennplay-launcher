@@ -49,17 +49,20 @@ namespace zennplay_launcher.ViewModels
         public bool IsNoAppInfoVisible => !IsViewingDetail && DisplayedApps.Count == 0;
 
         [ObservableProperty] private ObservableCollection<SectionModel> _allSections = [];
-        [ObservableProperty] private ObservableCollection<AppActionModel> _selectedAppActions = [];
+        [ObservableProperty] private ObservableCollection<AppActionModel> _activeAppActions = [];
 
-        public bool HasActions => SelectedAppActions.Count > 0;
+        public bool HasActions => ActiveAppActions.Count > 0;
 
         // Properti pencarian
         [ObservableProperty] private string _searchQuery = string.Empty;
 
-        // Properti app terpilih
+        // App yang sedang aktif ditampilkan di Detail Panel / Properties (selalu tunggal)
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsCoverAvailable))]
-        private AppModel? _selectedApp;
+        private AppModel? _activeApp;
+
+        // Daftar app yang sedang diseleksi (siap untuk multi-selection & operasi massal)
+        public ObservableCollection<AppModel> SelectedApps { get; } = [];
 
         // Properti untuk menampung sort by
         [ObservableProperty]
@@ -88,7 +91,7 @@ namespace zennplay_launcher.ViewModels
         public bool IsListMode => SelectedViewMode?.Id == "list";
         public bool IsPanelMode => SelectedViewMode?.Id == "panel";
         public bool IsCoverAvailable =>
-            SelectedApp?.CoverPath != null && File.Exists(SelectedApp.CoverPath);
+            ActiveApp?.CoverPath != null && File.Exists(ActiveApp.CoverPath);
 
         public Guid SectionId => CurrentSection.Id;
         public string SectionName => CurrentSection.Name;
@@ -176,7 +179,8 @@ namespace zennplay_launcher.ViewModels
 
         private void ApplyView()
         {
-            var selectedId = SelectedApp?.Id;
+            var activeId = ActiveApp?.Id;
+            var selectedIds = SelectedApps.Select(a => a.Id).ToHashSet();
 
             IEnumerable<AppModel> q = AppLibraryService.Instance.InSection(SectionId);
 
@@ -196,8 +200,14 @@ namespace zennplay_launcher.ViewModels
             DisplayedApps = new ObservableCollection<AppModel>(q);
             OnPropertyChanged(nameof(IsNoAppInfoVisible));
 
-            if (selectedId.HasValue)
-                SelectedApp = DisplayedApps.FirstOrDefault(a => a.Id == selectedId.Value);
+            if (activeId.HasValue)
+                ActiveApp = DisplayedApps.FirstOrDefault(a => a.Id == activeId.Value);
+
+            SelectedApps.Clear();
+            foreach (var app in DisplayedApps.Where(a => selectedIds.Contains(a.Id)))
+            {
+                SelectedApps.Add(app);
+            }
         }
 
         public async Task LoadAppsAsync()
@@ -230,31 +240,34 @@ namespace zennplay_launcher.ViewModels
             }, token);
         }
 
-        partial void OnSelectedAppChanged(AppModel? value)
+        partial void OnActiveAppChanged(AppModel? value)
         {
             if (value == null)
             {
-                SelectedAppActions.Clear();
+                IsViewingDetail = false;
+
+                ActiveAppActions.Clear();
                 OnPropertyChanged(nameof(HasActions));
                 OnPropertyChanged(nameof(IsCoverAvailable));
                 return;
             }
 
-            Debug.WriteLine($"Selected game: {value.Title}");
-            _ = LoadSelectedAppActionsAsync(value);
+            Debug.WriteLine($"Active game: {value.Title}");
+            _ = LoadActiveAppActionsAsync(value);
         }
 
-        private async Task LoadSelectedAppActionsAsync(AppModel app)
+        private async Task LoadActiveAppActionsAsync(AppModel app)
         {
             var actions = await AppLibraryService.Instance.GetAppActionsAsync(app.Id);
-            if (SelectedApp?.Id == app.Id)
+            if (ActiveApp?.Id == app.Id)
             {
-                SelectedAppActions.Clear();
+                ActiveAppActions.Clear();
                 foreach (var action in actions)
                 {
-                    SelectedAppActions.Add(action);
+                    ActiveAppActions.Add(action);
                 }
                 OnPropertyChanged(nameof(HasActions));
+                OnPropertyChanged(nameof(IsCoverAvailable));
             }
         }
 
@@ -288,9 +301,57 @@ namespace zennplay_launcher.ViewModels
             if (app == null) return;
 
             bool isSaved = await _dialogService.ShowAppPropertiesAsync(app.Id, isNew: false, SectionId);
-            if (isSaved && SelectedApp != null)
+            if (isSaved && ActiveApp != null)
             {
-                await LoadSelectedAppActionsAsync(SelectedApp);
+                await LoadActiveAppActionsAsync(ActiveApp);
+            }
+        }
+
+        public void SelectForContext(AppModel app)
+        {
+            if (!SelectedApps.Any(a => a.Id == app.Id))
+            {
+                SelectedApps.Clear();
+                SelectedApps.Add(app);
+            }
+        }
+
+        private List<AppModel> ResolveTargetApps(AppModel? fallback = null)
+        {
+            if (SelectedApps.Count > 0)
+            {
+                if (fallback == null || SelectedApps.Any(a => a.Id == fallback.Id))
+                    return SelectedApps.ToList();
+            }
+
+            if (fallback != null) return [fallback];
+            if (ActiveApp != null) return [ActiveApp];
+            return [];
+        }
+
+        [RelayCommand]
+        private async Task AddSelectedAppsToSectionAsync(SectionModel? section)
+        {
+            if (section == null) return;
+            var targets = ResolveTargetApps();
+            if (targets.Count == 0) return;
+
+            foreach (var app in targets)
+            {
+                await AppLibraryService.Instance.AssignAppToSectionAsync(app.Id, section.Id);
+            }
+        }
+
+        [RelayCommand]
+        private async Task MoveSelectedAppsToSectionAsync(SectionModel? section)
+        {
+            if (section == null || section.Id == SectionId) return;
+            var targets = ResolveTargetApps();
+            if (targets.Count == 0) return;
+
+            foreach (var app in targets)
+            {
+                await AppLibraryService.Instance.MoveAppBetweenSectionsAsync(app.Id, SectionId, section.Id);
             }
         }
 
@@ -298,7 +359,7 @@ namespace zennplay_launcher.ViewModels
         private void ShowAppDetail(AppModel? app)
         {
             if (app == null) return;
-            SelectedApp = app;
+            ActiveApp = app;
             IsViewingDetail = true;
         }
 
@@ -311,7 +372,7 @@ namespace zennplay_launcher.ViewModels
         private async Task RefreshIfMine(Guid appId)
         {
             if (!DisplayedApps.Any(a => a.Id == appId)) return;
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(ApplyView);
+            await Dispatcher.UIThread.InvokeAsync(ApplyView);
         }
 
         [RelayCommand]
@@ -328,8 +389,8 @@ namespace zennplay_launcher.ViewModels
         {
             if (action == null || string.IsNullOrWhiteSpace(action.Target)) return;
 
-            var app = SelectedApp?.Id == action.AppId
-                ? SelectedApp
+            var app = ActiveApp?.Id == action.AppId
+                ? ActiveApp
                 : DisplayedApps.FirstOrDefault(a => a.Id == action.AppId);
 
             await LaunchActionInternalAsync(action, app);
@@ -344,8 +405,13 @@ namespace zennplay_launcher.ViewModels
         [RelayCommand]
         private async Task PinAppAsync(AppModel? app)
         {
-            if (app == null) return;
-            await AppLibraryService.Instance.SetPinnedAsync(app.Id, !app.IsPinned);
+            var targets = ResolveTargetApps(app);
+            if (targets.Count == 0) return;
+
+            foreach (var target in targets)
+            {
+                await AppLibraryService.Instance.SetPinnedAsync(target.Id, !target.IsPinned);
+            }
         }
 
         [RelayCommand]
@@ -360,11 +426,16 @@ namespace zennplay_launcher.ViewModels
         [RelayCommand]
         private async Task SoftDeleteAppAsync(AppModel? app)
         {
-            if (app == null) return;
+            var targets = ResolveTargetApps(app);
+            if (targets.Count == 0) return;
+
+            string message = targets.Count == 1
+                ? $"Are you sure you want to remove \"{targets[0].Title}\" from your library?"
+                : $"Are you sure you want to remove {targets.Count} selected apps/games from your library?";
 
             bool confirmed = await _dialogService.ShowConfirmAsync(
                 title: "Remove App/Game",
-                message: $"Are you sure you want to remove \"{app.Title}\" from your library?",
+                message: message,
                 action: "Delete",
                 showCancel: true,
                 cancel: "Cancel"
@@ -372,17 +443,25 @@ namespace zennplay_launcher.ViewModels
 
             if (!confirmed) return;
 
-            await AppLibraryService.Instance.SoftDeleteAppAsync(app.Id);
+            foreach (var target in targets)
+            {
+                await AppLibraryService.Instance.SoftDeleteAppAsync(target.Id);
+            }
         }
 
         [RelayCommand]
         private async Task HardDeleteAppAsync(AppModel? app)
         {
-            if (app == null) return;
+            var targets = ResolveTargetApps(app);
+            if (targets.Count == 0) return;
+
+            string message = targets.Count == 1
+                ? $"Are you sure you want to remove \"{targets[0].Title}\" from your library?"
+                : $"Are you sure you want to permanently remove {targets.Count} selected apps/games from your library?";
 
             bool confirmed = await _dialogService.ShowConfirmAsync(
                 title: "Remove from Library",
-                message: $"Are you sure you want to remove \"{app.Title}\" from your library?",
+                message: message,
                 action: "Delete",
                 showCancel: true,
                 cancel: "Cancel"
@@ -390,7 +469,10 @@ namespace zennplay_launcher.ViewModels
 
             if (!confirmed) return;
 
-            await AppLibraryService.Instance.HardDeleteAppAsync(app.Id);
+            foreach (var target in targets)
+            {
+                await AppLibraryService.Instance.HardDeleteAppAsync(target.Id);
+            }
         }
     }
 }

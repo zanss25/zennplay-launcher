@@ -22,6 +22,10 @@ public partial class PropertiesMediaViewModel : ViewModelBase
     private string _initialCoverPath = string.Empty;
     private string _initialBackgroundPath = string.Empty;
 
+    private string _startingIconsDir = App.ActiveConfig.Directories.DefaultIconsSourceDir;
+    private string _startingCoversDir = App.ActiveConfig.Directories.DefaultCoversSourceDir;
+    private string _startingBackgroundsDir = App.ActiveConfig.Directories.DefaultBackgroundsSourceDir;
+
     // Menampung semua file baru yang dicopy selama sesi edit ini
     private readonly HashSet<string> _pendingCreatedAssets = new(StringComparer.OrdinalIgnoreCase);
 
@@ -123,7 +127,10 @@ public partial class PropertiesMediaViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseIconAsync()
     {
-        var sourcePath = await BrowseImageFileAsync("Select Icon Image");
+        string startDir = !string.IsNullOrEmpty(_startingIconsDir) ?
+            _startingIconsDir : "";
+
+        var sourcePath = await BrowseImageFileAsync("Select Icon Image", startDir);
         if (!string.IsNullOrEmpty(sourcePath))
         {
             var savedPath = StageAssetToUserStorage(sourcePath);
@@ -139,7 +146,10 @@ public partial class PropertiesMediaViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseCoverAsync()
     {
-        var sourcePath = await BrowseImageFileAsync("Select Cover Image");
+        string startDir = !string.IsNullOrEmpty(_startingCoversDir) ?
+            _startingCoversDir : "";
+
+        var sourcePath = await BrowseImageFileAsync("Select Cover Image", startDir);
         if (!string.IsNullOrEmpty(sourcePath))
         {
             var savedPath = StageAssetToUserStorage(sourcePath);
@@ -155,7 +165,10 @@ public partial class PropertiesMediaViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseBackgroundAsync()
     {
-        var sourcePath = await BrowseImageFileAsync("Select Background Image");
+        string startDir = !string.IsNullOrEmpty(_startingBackgroundsDir) ?
+            _startingBackgroundsDir : "";
+
+        var sourcePath = await BrowseImageFileAsync("Select Background Image", startDir);
         if (!string.IsNullOrEmpty(sourcePath))
         {
             var savedPath = StageAssetToUserStorage(sourcePath);
@@ -259,24 +272,41 @@ public partial class PropertiesMediaViewModel : ViewModelBase
         }
     }
 
-    private async Task<string?> BrowseImageFileAsync(string title)
+    private async Task<string?> BrowseImageFileAsync(string title, string startDir)
     {
         if (StorageProvider == null) return null;
 
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        var options = new FilePickerOpenOptions
         {
             Title = title,
             AllowMultiple = false,
             FileTypeFilter =
             [
                 new FilePickerFileType("Image Files")
-                {
-                    Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.ico"]
-                }
+            {
+                Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.ico"]
+            }
             ]
-        });
+        };
 
+        var dir = ResolveStartDirectory(startDir);
+        if (dir != null)
+        {
+            options.SuggestedStartLocation =
+                await StorageProvider.TryGetFolderFromPathAsync(dir);
+        }
+
+        var files = await StorageProvider.OpenFilePickerAsync(options);
         return files.Count > 0 ? files[0].Path.LocalPath : null;
+    }
+
+    private static string? ResolveStartDirectory(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        if (Directory.Exists(path)) return path;
+
+        var dir = Path.GetDirectoryName(path);
+        return Directory.Exists(dir) ? dir : null;
     }
 
     private static Bitmap? LoadBitmapSafe(string? path)
