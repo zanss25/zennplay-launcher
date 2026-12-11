@@ -2,6 +2,7 @@
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Collections.Generic;
@@ -29,23 +30,55 @@ public partial class MainWindow : Window
 
         WeakReferenceMessenger.Default.Register<AppExitedMessage>(this, (_, m) =>
         {
-            RestoreAndFocus();
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!IsVisible) return;
+                RestoreAndFocus();
+            });
         });
 
         WeakReferenceMessenger.Default.Register<PostLaunchActionMessage>(this, (_, m) =>
         {
-            switch (m.PostLaunchAction)
+            Dispatcher.UIThread.Post(() =>
             {
-                case PostLaunchActions.MinimizeLauncher:
-                    WindowState = WindowState.Minimized;
-                    break;
-                case PostLaunchActions.CloseLauncher:
-                    Close();
-                    break;
-                case PostLaunchActions.DoNothing:
-                    break;
-            }
+                switch (m.PostLaunchAction)
+                {
+                    case PostLaunchActions.MinimizeLauncher:
+                        WindowState = WindowState.Minimized;
+                        break;
+                    case PostLaunchActions.CloseLauncher:
+                        Close();
+                        break;
+                    case PostLaunchActions.DoNothing:
+                        break;
+                }
+            });
         });
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        if (!App.IsExiting &&
+            e.CloseReason != WindowCloseReason.OSShutdown &&
+            e.CloseReason != WindowCloseReason.ApplicationShutdown &&
+            App.ActiveConfig.General.CloseToTray)
+        {
+            e.Cancel = true;
+            Hide();
+            return;
+        }
+
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+
+        if (!App.IsExiting)
+        {
+            App.RequestExit();
+        }
     }
 
     public void RestoreAndFocus()

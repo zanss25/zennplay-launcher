@@ -1,5 +1,7 @@
 ﻿using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace zennplay_launcher.Models
@@ -13,6 +15,7 @@ namespace zennplay_launcher.Models
         public AppearanceSettings Appearance { get; set; } = new AppearanceSettings();
         public DirectoriesSettings Directories { get; set; } = new DirectoriesSettings();
         public BackupSettings Backup { get; set; } = new BackupSettings();
+        public TraySettings Tray { get; set; } = new TraySettings();
         public AdvancedSettings Advanced { get; set; } = new AdvancedSettings();
     }
 
@@ -93,6 +96,37 @@ namespace zennplay_launcher.Models
         public bool EnableAutoBackup { get; set; } = true;
         public double AutoBackupFrequency { get; set; } = 30; // dalam hari
         public string BackupCustomDestination { get; set; } = string.Empty;
+    }
+    public partial class TraySettings : ObservableObject
+    {
+        public const int MinItems = 1;
+        public const int MaxItems = 15;
+
+        [ObservableProperty] private bool _showRecentApps = true;
+        [ObservableProperty] private int _maxRecentApps = 5;
+        [ObservableProperty] private List<Guid> _recentAppsExcludedSectionIds = new();
+        [ObservableProperty] private bool _showSections = true;
+        [ObservableProperty] private int _maxSections = 5;
+        [ObservableProperty] private bool _showLibrary = true;
+        [ObservableProperty] private bool _showFavorites = true;
+        [ObservableProperty] private bool _showBoards = true;
+        [ObservableProperty] private bool _showRelics = true;
+        [ObservableProperty] private bool _showOpenZennPlay = false;
+        [ObservableProperty] private bool _showSettings = true;
+
+        partial void OnMaxRecentAppsChanged(int value)
+        {
+            int clamped = Math.Clamp(value, MinItems, MaxItems);
+            if (clamped != value)
+                MaxRecentApps = clamped;
+        }
+
+        partial void OnMaxSectionsChanged(int value)
+        {
+            int clamped = Math.Clamp(value, MinItems, MaxItems);
+            if (clamped != value)
+                MaxSections = clamped;
+        }
     }
     public partial class AdvancedSettings
     {

@@ -19,6 +19,17 @@ public partial class App : Application
 {
     public static IAppPlatformService PlatformService { get; private set; } = null!;
     public static UserConfigModel ActiveConfig { get; private set; } = null!;
+    public static TrayIconService? TrayService { get; private set; }
+    public static bool IsExiting { get; private set; }
+
+    public static void RequestExit()
+    {
+        IsExiting = true;
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+    }
 
     public override void Initialize()
     {
@@ -58,15 +69,31 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+            var mainViewModel = new MainViewModel();
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = mainViewModel,
+            };
+
+            TrayService = new TrayIconService(desktop, mainViewModel);
+            desktop.Exit += (_, _) =>
+            {
+                IsExiting = true;
+                TrayService?.Dispose();
+                TrayService = null;
             };
 
             Program.InstanceGuard!.ActivationRequested += () =>
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
                     var w = desktop.MainWindow;
+                    if (w is MainWindow mainWindow)
+                    {
+                        mainWindow.RestoreAndFocus();
+                        return;
+                    }
                     if (w == null) return;
                     if (w.WindowState == WindowState.Minimized)
                         w.WindowState = WindowState.Normal;

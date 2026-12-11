@@ -463,7 +463,174 @@
                         </StackPanel>
 
                         <!-- ═══════════════════════════════════════════
-                             5. ADVANCED
+                             5. TRAY
+                             ═══════════════════════════════════════════ -->
+                        <StackPanel IsVisible="{Binding IsTrayTab}" Spacing="0">
+
+                            <!-- Show Recent Apps -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Recent Apps" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Display recently launched apps at the top of the system tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowRecentApps}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Max Recent Apps -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Max Recent Apps" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Maximum number of recent apps shown in the tray menu (1–15)" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                                                IsEnabled="{Binding ShowRecentApps}">
+                                        <Slider Width="160" Minimum="1" Maximum="15" Value="{Binding MaxRecentApps}"/>
+                                        <TextBlock Text="{Binding MaxRecentApps}" Width="32" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Exclude Apps from Sections -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14"
+                                    IsEnabled="{Binding ShowRecentApps}">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Text="Exclude Apps from Sections" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Checked sections are hidden from the Tray Recent Apps list only. If an app belongs to multiple sections, it is hidden if any of its sections is excluded." FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding TrayExcludedSections}" Margin="2,4,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="viewmodels:TrayExcludedSectionOption">
+                                                <CheckBox IsChecked="{Binding IsExcluded}"
+                                                          Margin="0,2"
+                                                          Foreground="{DynamicResource TextCommonBrush}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                        <controls:FaIcon IconKey="{Binding Icon}"
+                                                                         IconSize="13"
+                                                                         Width="16"
+                                                                         VerticalAlignment="Center"
+                                                                         HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Show Sections -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Sections" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Display quick-jump links to your sections in the system tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowSections}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Max Sections -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Max Sections" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Maximum number of sections shown in the tray menu (1–15)" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                                                IsEnabled="{Binding ShowSections}">
+                                        <Slider Width="160" Minimum="1" Maximum="15" Value="{Binding MaxSections}"/>
+                                        <TextBlock Text="{Binding MaxSections}" Width="32" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextCommonBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Static Tabs -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Library" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Include a shortcut to the Library tab in the tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowLibrary}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Favorites" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Include a shortcut to the Favorites tab in the tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowFavorites}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Boards" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Include a shortcut to the Boards tab in the tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowBoards}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Relics" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Include a shortcut to the Relics tab in the tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowRelics}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Actions -->
+                            <Border BorderBrush="{DynamicResource BorderCommonBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Open ZennPlay" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Show an explicit button to bring the main window to front" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowOpenZennPlay}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Padding="0,14">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="20">
+                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="Show Settings" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextCommonBrush}"/>
+                                        <TextBlock Text="Include a shortcut to open the Settings window from the tray menu" FontSize="12" Foreground="{DynamicResource TextWindowBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" OnContent="" OffContent=""
+                                                  IsChecked="{Binding ShowSettings}"
+                                                  VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+
+                        <!-- ═══════════════════════════════════════════
+                             6. ADVANCED
                              ═══════════════════════════════════════════ -->
                         <StackPanel IsVisible="{Binding IsAdvancedTab}" Spacing="0">
 

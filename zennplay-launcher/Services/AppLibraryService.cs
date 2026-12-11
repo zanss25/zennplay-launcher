@@ -1,4 +1,5 @@
 ﻿using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Messaging;
 using Dapper;
 using System;
 using System.Collections.Generic;
@@ -6,6 +7,7 @@ using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
 using zennplay_launcher.Models;
+using zennplay_launcher.Services.Messages;
 using zennplay_launcher.Services.Repositories;
 
 namespace zennplay_launcher.Services
@@ -17,9 +19,19 @@ namespace zennplay_launcher.Services
         private readonly AppRepository _repo = new();
         private readonly SectionRepository _sectionRepo = new();
         private List<AppModel> _all = [];
+        private List<SectionModel> _sections = [];
 
         public IReadOnlyList<AppModel> All => _all;
+        public IReadOnlyList<SectionModel> Sections => _sections;
         public event EventHandler? Changed;
+
+        private AppLibraryService()
+        {
+            WeakReferenceMessenger.Default.Register<SectionsUpdatedMessage>(this, (_, _) =>
+            {
+                _ = ReloadSectionsAsync();
+            });
+        }
 
         public void NotifyChanged()
         {
@@ -35,9 +47,24 @@ namespace zennplay_launcher.Services
 
         public async Task ReloadAsync(bool notify = true)
         {
-            var apps = (await _repo.GetAppsFilteredAsync(new AppFilterCriteria())).ToList();
+            var appsTask = _repo.GetAppsFilteredAsync(new AppFilterCriteria());
+            var sectionsTask = _sectionRepo.GetAllSectionsAsync();
+            await Task.WhenAll(appsTask, sectionsTask);
+
+            var apps = appsTask.Result.ToList();
             await PopulateRelationsAsync(apps);
             _all = apps;
+            _sections = sectionsTask.Result.ToList();
+
+            if (notify)
+            {
+                NotifyChanged();
+            }
+        }
+
+        public async Task ReloadSectionsAsync(bool notify = true)
+        {
+            _sections = (await _sectionRepo.GetAllSectionsAsync()).ToList();
 
             if (notify)
             {

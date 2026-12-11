@@ -228,4 +228,22 @@ public partial class MainViewModel : ViewModelBase
     {
         IsSidebarOpen = !IsSidebarOpen;
     }
+
+    public void NavigateToSection(Guid sectionId)
+    {
+        var target = Sections.FirstOrDefault(s => s.Id == sectionId);
+        if (target != null)
+        {
+            SelectedSection = target;
+        }
+    }
+
+    public void NavigateToStaticTab(string tabId)
+    {
+        var target = SidebarTabs.FirstOrDefault(t => string.Equals(t.Id, tabId, StringComparison.OrdinalIgnoreCase));
+        if (target != null)
+        {
+            SelectedSidebarTab = target;
+        }
+    }
 }

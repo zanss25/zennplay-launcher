@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using zennplay_launcher.Models;
@@ -13,6 +14,14 @@ using zennplay_launcher.Themes;
 namespace zennplay_launcher.ViewModels
 {
     public sealed record SettingsOptionItem<T>(T Value, string DisplayName);
+
+    public partial class TrayExcludedSectionOption : ObservableObject
+    {
+        public Guid Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string? Icon { get; init; }
+        [ObservableProperty] private bool _isExcluded;
+    }
 
     public partial class SettingsViewModel : ViewModelBase
     {
@@ -31,6 +40,7 @@ namespace zennplay_launcher.ViewModels
             new BasicTabModel { Id = "appearance", Name = "Appearance", Icon = "image" },
             new BasicTabModel { Id = "directories", Name = "Directories", Icon = "folder" },
             new BasicTabModel { Id = "backup", Name = "Backup", Icon = "download" },
+            new BasicTabModel { Id = "tray", Name = "Tray", Icon = "desktop" },
             new BasicTabModel { Id = "advanced", Name = "Advanced", Icon = "code" }
         ];
 
@@ -40,6 +50,7 @@ namespace zennplay_launcher.ViewModels
         public bool IsAppearanceTab => SelectedTab?.Id == "appearance";
         public bool IsDirectoriesTab => SelectedTab?.Id == "directories";
         public bool IsBackupTab => SelectedTab?.Id == "backup";
+        public bool IsTrayTab => SelectedTab?.Id == "tray";
         public bool IsAdvancedTab => SelectedTab?.Id == "advanced";
 
         // ============================================================
@@ -124,6 +135,21 @@ namespace zennplay_launcher.ViewModels
         [ObservableProperty] private string _backupCustomDestination = string.Empty;
 
         // ============================================================
+        // TRAY SETTINGS
+        // ============================================================
+        [ObservableProperty] private bool _showRecentApps;
+        [ObservableProperty] private int _maxRecentApps = 5;
+        [ObservableProperty] private bool _showSections;
+        [ObservableProperty] private int _maxSections = 5;
+        [ObservableProperty] private bool _showLibrary;
+        [ObservableProperty] private bool _showFavorites;
+        [ObservableProperty] private bool _showBoards;
+        [ObservableProperty] private bool _showRelics;
+        [ObservableProperty] private bool _showOpenZennPlay;
+        [ObservableProperty] private bool _showSettings;
+        public ObservableCollection<TrayExcludedSectionOption> TrayExcludedSections { get; } = [];
+
+        // ============================================================
         // ADVANCED SETTINGS
         // ============================================================
         [ObservableProperty] private bool _enableLogging;
@@ -137,7 +163,12 @@ namespace zennplay_launcher.ViewModels
 
         private async Task LoadStartingSectionsAsync()
         {
-            var sections = (await _sectionRepo.GetAllSectionsAsync()).ToList();
+            if (AppLibraryService.Instance.Sections.Count == 0)
+            {
+                await AppLibraryService.Instance.ReloadSectionsAsync(notify: false);
+            }
+
+            var sections = AppLibraryService.Instance.Sections.ToList();
             StartingSectionOptions.Clear();
             StartingSectionOptions.Add(new SettingsOptionItem<int>(0, "First Available Section"));
 
@@ -149,7 +180,53 @@ namespace zennplay_launcher.ViewModels
             _isInitializing = true;
             SelectedStartingSection = StartingSectionOptions.FirstOrDefault(x => x.Value == App.ActiveConfig.General.DefaultStartingSectionId)
                                       ?? StartingSectionOptions.First();
+
+            // Populate Tray Excluded Sections & bersihkan ID section yang sudah terhapus
+            foreach (var old in TrayExcludedSections)
+            {
+                old.PropertyChanged -= OnTrayExcludedSectionOptionChanged;
+            }
+            TrayExcludedSections.Clear();
+
+            var validIds = sections.Select(s => s.Id).ToHashSet();
+            var configuredExcluded = App.ActiveConfig.Tray.RecentAppsExcludedSectionIds ?? [];
+            if (sections.Count > 0 && configuredExcluded.Count > 0)
+            {
+                var cleaned = configuredExcluded.Where(validIds.Contains).Distinct().ToList();
+                if (cleaned.Count != configuredExcluded.Count)
+                {
+                    App.ActiveConfig.Tray.RecentAppsExcludedSectionIds = cleaned;
+                    ConfigServices.SaveConfig(App.ActiveConfig);
+                    configuredExcluded = cleaned;
+                }
+            }
+            var excludedSet = configuredExcluded.ToHashSet();
+
+            foreach (var section in sections)
+            {
+                var option = new TrayExcludedSectionOption
+                {
+                    Id = section.Id,
+                    Name = section.Name,
+                    Icon = section.Icon,
+                    IsExcluded = excludedSet.Contains(section.Id)
+                };
+                option.PropertyChanged += OnTrayExcludedSectionOptionChanged;
+                TrayExcludedSections.Add(option);
+            }
+
             _isInitializing = false;
+        }
+
+        private void OnTrayExcludedSectionOptionChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (_isInitializing || e.PropertyName != nameof(TrayExcludedSectionOption.IsExcluded)) return;
+
+            App.ActiveConfig.Tray.RecentAppsExcludedSectionIds = TrayExcludedSections
+                .Where(x => x.IsExcluded)
+                .Select(x => x.Id)
+                .ToList();
+            AutoSave();
         }
 
         private void LoadFromActiveConfig()
@@ -196,6 +273,18 @@ namespace zennplay_launcher.ViewModels
             AutoBackupFrequency = cfg.Backup.AutoBackupFrequency;
             BackupCustomDestination = cfg.Backup.BackupCustomDestination ?? string.Empty;
 
+            // Tray
+            ShowRecentApps = cfg.Tray.ShowRecentApps;
+            MaxRecentApps = Math.Clamp(cfg.Tray.MaxRecentApps, TraySettings.MinItems, TraySettings.MaxItems);
+            ShowSections = cfg.Tray.ShowSections;
+            MaxSections = Math.Clamp(cfg.Tray.MaxSections, TraySettings.MinItems, TraySettings.MaxItems);
+            ShowLibrary = cfg.Tray.ShowLibrary;
+            ShowFavorites = cfg.Tray.ShowFavorites;
+            ShowBoards = cfg.Tray.ShowBoards;
+            ShowRelics = cfg.Tray.ShowRelics;
+            ShowOpenZennPlay = cfg.Tray.ShowOpenZennPlay;
+            ShowSettings = cfg.Tray.ShowSettings;
+
             // Advanced
             EnableLogging = cfg.Advanced.EnableLogging;
 
@@ -214,6 +303,7 @@ namespace zennplay_launcher.ViewModels
             OnPropertyChanged(nameof(IsAppearanceTab));
             OnPropertyChanged(nameof(IsDirectoriesTab));
             OnPropertyChanged(nameof(IsBackupTab));
+            OnPropertyChanged(nameof(IsTrayTab));
             OnPropertyChanged(nameof(IsAdvancedTab));
         }
 
@@ -387,6 +477,89 @@ namespace zennplay_launcher.ViewModels
         {
             if (_isInitializing) return;
             App.ActiveConfig.Backup.BackupCustomDestination = value;
+            AutoSave();
+        }
+
+        // Auto-save hooks — Tray
+        partial void OnShowRecentAppsChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowRecentApps = value;
+            AutoSave();
+        }
+
+        partial void OnMaxRecentAppsChanged(int value)
+        {
+            int clamped = Math.Clamp(value, TraySettings.MinItems, TraySettings.MaxItems);
+            if (clamped != value)
+            {
+                MaxRecentApps = clamped;
+                return;
+            }
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.MaxRecentApps = clamped;
+            AutoSave();
+        }
+
+        partial void OnShowSectionsChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowSections = value;
+            AutoSave();
+        }
+
+        partial void OnMaxSectionsChanged(int value)
+        {
+            int clamped = Math.Clamp(value, TraySettings.MinItems, TraySettings.MaxItems);
+            if (clamped != value)
+            {
+                MaxSections = clamped;
+                return;
+            }
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.MaxSections = clamped;
+            AutoSave();
+        }
+
+        partial void OnShowLibraryChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowLibrary = value;
+            AutoSave();
+        }
+
+        partial void OnShowFavoritesChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowFavorites = value;
+            AutoSave();
+        }
+
+        partial void OnShowBoardsChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowBoards = value;
+            AutoSave();
+        }
+
+        partial void OnShowRelicsChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowRelics = value;
+            AutoSave();
+        }
+
+        partial void OnShowOpenZennPlayChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowOpenZennPlay = value;
+            AutoSave();
+        }
+
+        partial void OnShowSettingsChanged(bool value)
+        {
+            if (_isInitializing) return;
+            App.ActiveConfig.Tray.ShowSettings = value;
             AutoSave();
         }
 

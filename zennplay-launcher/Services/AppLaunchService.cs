@@ -98,6 +98,7 @@ namespace zennplay_launcher.Services
             if (!_running.TryAdd(appId, cts)) return;
 
             Guid sessionId = await _launchSessionRepo.StartSessionAsync(appId);
+            await AppLibraryService.Instance.RefreshAppStatsAsync(appId);
             try
             {
                 await _monitor.MonitorAsync(appId, rootPid, cts.Token);
